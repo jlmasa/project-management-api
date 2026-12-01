@@ -16,12 +16,23 @@ import static org.apache.tomcat.util.http.RequestUtil.normalize;
 public class UserAccount {
 
     @Id @UuidGenerator(style = UuidGenerator.Style.TIME)
-    @Column(name = "id", nullable = false) private UUID id;
-    @Column(name = "email", nullable = false, unique = true) private String email;
-    @Column(name = "password_hash", nullable =true) String passwordHash;
-    @Column(name = "display_name", nullable = false) String displayName;
-    @Column(name = "avatar_url", nullable = true) String avatarUrl;
-    @Column(name = "is_platform_admin", nullable = false) Boolean platformAdmin;
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
+
+    @Column(name = "email", nullable = false, unique = true)
+    private String email;
+
+    @Column(name = "password_hash")
+    String passwordHash;
+
+    @Column(name = "display_name", nullable = false)
+    String displayName;
+
+    @Column(name = "avatar_url")
+    String avatarUrl;
+
+    @Column(name = "is_platform_admin", nullable = false)
+    Boolean platformAdmin;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

@@ -10,10 +10,7 @@ import java.util.UUID;
 @Embeddable
 public class MembershipRoleId implements Serializable {
 
-    @Column(name = "organization_membership_id", nullable = false)
     private UUID organizationMembershipId;
-
-    @Column(name = "role_id", nullable = false)
     private UUID roleId;
 
     protected MembershipRoleId() {}

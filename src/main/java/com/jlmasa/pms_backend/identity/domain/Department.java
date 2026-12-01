@@ -13,7 +13,8 @@ import java.util.UUID;
 public class Department {
 
     @Id @UuidGenerator(style = UuidGenerator.Style.TIME)
-    @Column(name = "id") private UUID id;
+    @Column(name = "id", updatable = false)
+    private UUID id;
 
     @Column(name = "name") private String name;
     @Column(name = "code") private String code;
@@ -23,7 +24,7 @@ public class Department {
     private Instant createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name ="organization_id", nullable = false)
+    @JoinColumn(name ="organization_id", nullable = false, updatable = false)
     private Organization organization;
 
    protected Department(){

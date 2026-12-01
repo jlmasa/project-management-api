@@ -14,21 +14,24 @@ public class Role {
 
     @Id
     @UuidGenerator(style = UuidGenerator.Style.TIME)
-    @Column(name = "id", nullable = false)
+    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "organization_id", nullable = false)
+    @JoinColumn(name = "organization_id", nullable = false, updatable = false)
     private Organization organization;
 
-    @Column(name = "name", nullable = false) private String name;
+    @Column(name = "name", nullable = false)
+    private String name;
 
-    @Column(name = "description", nullable = false) private String description;
+    @Column(name = "description")
+    private String description;
 
-    @Column(name="is_system_role", nullable = false) private Boolean systemRole;
+    @Column(name="is_system_role", nullable = false)
+    private Boolean systemRole;
 
     @CreationTimestamp
-    @Column(name = "createdAt", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
    protected Role() {}

@@ -10,13 +10,16 @@ import java.util.UUID;
 @Table(name = "permissions")
 public class Permission {
 
-    @Id @UuidGenerator(style = UuidGenerator.Style.TIME) @Column(name = "id", nullable = false) private UUID id;
+    @Id @UuidGenerator(style = UuidGenerator.Style.TIME)
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
 
-    @Column(name = "code", nullable = false) private String code;
+    @Column(name = "code", nullable = false, unique = true)
+    private String code;
 
     @Column(name = "description", nullable = false) private String description;
 
-protected Permission(){}
+    protected Permission(){}
 
     public Permission(String code, String description){
     this.code = Objects.requireNonNull(code, "code");

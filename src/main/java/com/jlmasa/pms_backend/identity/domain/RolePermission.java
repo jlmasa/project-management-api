@@ -13,13 +13,13 @@ public class RolePermission {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @MapsId("roleId")
-    @JoinColumn(name = "role_id", nullable = false)
+    @JoinColumn(name = "role_id", nullable = false, updatable = false)
     private Role role;
 
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @MapsId("permissionId")
-    @JoinColumn(name = "permission_id", nullable = false)
+    @JoinColumn(name = "permission_id", nullable = false, updatable = false)
     private Permission permission;
 
     protected RolePermission(){}

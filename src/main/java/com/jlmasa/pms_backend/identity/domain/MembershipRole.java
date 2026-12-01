@@ -16,12 +16,12 @@ public class MembershipRole {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "organization_membership_id", nullable = false,
-            insertable = false, updatable = false)
+             updatable = false)
     private OrganizationMembership membership;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "role_id", nullable = false,
-            insertable = false, updatable = false)
+             updatable = false)
     private Role role;
 
     @Column(name = "assigned_by_membership_id")

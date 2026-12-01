@@ -14,12 +14,12 @@ public class Organization {
 
     @Id
    @UuidGenerator(style = UuidGenerator.Style.TIME)
-    @Column(name = "id")
+    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
-    @Column(name = "name")
+    @Column(name = "name", nullable = false)
     private String name;
-    @Column(name = "slug")
+    @Column(name = "slug", nullable = false, unique = true)
     private String slug;
 
     @Column(name = "createdAt", nullable = false, updatable = false)

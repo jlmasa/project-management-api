@@ -14,7 +14,7 @@ public class OrganizationMembership {
 
     @Id
     @UuidGenerator(style = UuidGenerator.Style.TIME)
-    @Column(name = "id")
+    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -22,28 +22,32 @@ public class OrganizationMembership {
     private Organization organization;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private UserAccount user;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "department_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id")
     private Department department;
 
     @Column(name = "employee_code")
     private String employeeCode;
 
-    @Enumerated(EnumType.STRING) @Column(name = "membership_status", nullable = false, length = 20) private MembershipStatus membershipStatus;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "membership_status", nullable = false, length = 20)
+    private MembershipStatus membershipStatus;
 
-    @Column(name = "joined_at", nullable = false, updatable = false) private Instant joinedAt;
+    @Column(name = "joined_at", nullable = false, updatable = false)
+    private Instant joinedAt;
 
-    @Column(name = "left_at") private Instant leftAt;
+    @Column(name = "left_at")
+    private Instant leftAt;
 
     protected OrganizationMembership(){}
 
     public OrganizationMembership(Organization organization, UserAccount user, Department department, Instant now){
         this.organization = Objects.requireNonNull(organization, "organization");
         this.user = Objects.requireNonNull(user, "user");
-        this.department = Objects.requireNonNull(department, "department");
+        this.department = department;
         this.membershipStatus = MembershipStatus.ACTIVE;
         this.joinedAt = now;
     }
