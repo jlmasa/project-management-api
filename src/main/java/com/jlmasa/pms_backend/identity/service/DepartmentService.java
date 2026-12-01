@@ -20,7 +20,8 @@ public class DepartmentService {
     private final OrganizationRepository organizationRepository;
     private final Clock clock;
 
-    public DepartmentService(DepartmentRepository departmentRepository, OrganizationRepository organizationRepository, Clock clock){
+    public DepartmentService(DepartmentRepository departmentRepository,
+                             OrganizationRepository organizationRepository, Clock clock){
         this.departmentRepository = departmentRepository;
         this.organizationRepository = organizationRepository;
         this.clock = clock;
@@ -33,20 +34,15 @@ public class DepartmentService {
 
     @Transactional
     public DepartmentResponse create(UUID organizationId, String name, String code){
-        String normalizedName = name.trim();
-        String normalizedCode = code.trim().toUpperCase(Locale.ROOT);
-
-        if (departmentRepository.existsByOrganizationIdAndCode(organizationId, normalizedCode)){
-            throw new IllegalStateException("A department with this code already exists in this organization");
+        if (departmentRepository.existsByOrganizationIdAndCode(organizationId, code)){
+            throw new IllegalArgumentException("Department code already exists in this organization.");
         }
         Organization organization = organizationRepository.findById(organizationId).orElseThrow();
-        Department department = departmentRepository.save(
-                new Department(organization, normalizedName, normalizedCode, clock.instant()));
+        Department department = departmentRepository.save(new Department(organization, name, code, clock.instant()));
         return toResponse(department);
     }
-
-    private static DepartmentResponse toResponse(Department department){
-        return new DepartmentResponse(department.getId(), department.getName(), department.getCode(),department.getCreatedAt());
+    private static DepartmentResponse toResponse(Department d){
+        return new DepartmentResponse(d.getId(), d.getName(), d.getCode(), d.getCreatedAt());
     }
 
 }

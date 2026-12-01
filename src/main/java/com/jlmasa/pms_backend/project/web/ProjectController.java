@@ -8,6 +8,7 @@ import com.jlmasa.pms_backend.project.service.ProjectService;
 import com.jlmasa.pms_backend.security.PmsPrincipal;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,9 +19,10 @@ import java.util.UUID;
 public class ProjectController {
 
     private final ProjectService projectService;
-    private final ProjectRepository projectRepository;
+    private final com.jlmasa.pms_backend.project.repository.ProjectRepository projectRepository;
 
-    public ProjectController(ProjectService projectService, ProjectRepository projectRepository){
+    public ProjectController(ProjectService projectService,
+                             com.jlmasa.pms_backend.project.repository.ProjectRepository projectRepository){
         this.projectService = projectService;
         this.projectRepository = projectRepository;
     }
@@ -37,14 +39,18 @@ public class ProjectController {
     }
 
     @GetMapping
-    public PageResponse<ProjectResponse> list(PmsPrincipal principal, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size){
-        Page<com.jlmasa.pms_backend.project.domain.Project> result = projectRepositoryVisiblePage(principal, page, size);
-        return PageResponse.from(result,ProjectMapper::toResponse);
+    public PageResponse<ProjectResponse> list (PmsPrincipal principal, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size){
+        Page<com.jlmasa.pms_backend.project.domain.Project> result = projectRepository.findVisibleToMembership(
+                principal.organizationId(), principal.membershipId(),
+                PageRequest.of(Math.max(page,0), Math.min(Math.max(size,1), 1000)));
+        return PageResponse.from(result, ProjectMapper::toResponse);
     }
 
     @PatchMapping("/{projectId}")
-    public ProjectResponse update(PmsPrincipal principal, @PathVariable UUID projectId, @Valid @RequestBody UpdateProjectRequest request){
-        return ProjectMapper.toResponse(projectService.update(principal, projectId, request.name(), request.description(), request.startDate(), request.dueDate()));
+    public ProjectResponse update(PmsPrincipal principal, @PathVariable UUID projectId,
+                                  @Valid @RequestBody UpdateProjectRequest request) {
+        return ProjectMapper.toResponse(projectService.update(principal, projectId, request.name(),
+                request.description(), request.startDate(), request.dueDate()));
     }
 
     @PostMapping("/{projectId}/archive")
