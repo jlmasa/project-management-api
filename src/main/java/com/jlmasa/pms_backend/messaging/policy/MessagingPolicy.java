@@ -2,6 +2,7 @@ package com.jlmasa.pms_backend.messaging.policy;
 
 import com.jlmasa.pms_backend.assignment.repository.TaskAssignmentRepository;
 import com.jlmasa.pms_backend.identity.domain.Department;
+import com.jlmasa.pms_backend.identity.repository.MembershipRoleRepository;
 import com.jlmasa.pms_backend.identity.repository.OrganizationMembershipRepository;
 import com.jlmasa.pms_backend.messaging.domain.Conversation;
 import com.jlmasa.pms_backend.messaging.domain.ConversationStatus;
@@ -9,6 +10,7 @@ import com.jlmasa.pms_backend.messaging.domain.ConversationType;
 import com.jlmasa.pms_backend.messaging.repository.ConversationParticipantRepository;
 import com.jlmasa.pms_backend.project.domain.ProjectRole;
 import com.jlmasa.pms_backend.project.repository.ProjectMemberRepository;
+import com.jlmasa.pms_backend.project.repository.ProjectRepository;
 import com.jlmasa.pms_backend.security.authz.PermissionService;
 import com.jlmasa.pms_backend.task.domain.Task;
 import com.jlmasa.pms_backend.task.domain.TaskStatus;
@@ -28,17 +30,23 @@ public class MessagingPolicy {
     private final TaskAssignmentRepository taskAssignmentRepository;
     private final ProjectMemberRepository projectMemberRepository;
     private final PermissionService permissionService;
+    private final MembershipRoleRepository membershipRoleRepository;
+    private final ProjectRepository projectRepository;
 
     public MessagingPolicy(OrganizationMembershipRepository membershipRepository,
                            ConversationParticipantRepository participantRepository, TaskRepository taskRepository,
                            TaskAssignmentRepository taskAssignmentRepository, ProjectMemberRepository projectMemberRepository,
-                           PermissionService permissionService){
+                           PermissionService permissionService,
+                           MembershipRoleRepository membershipRoleRepository,
+                           ProjectRepository projectRepository){
         this.membershipRepository = membershipRepository;
         this.participantRepository = participantRepository;
         this.taskRepository = taskRepository;
         this.taskAssignmentRepository = taskAssignmentRepository;
         this.projectMemberRepository = projectMemberRepository;
         this.permissionService = permissionService;
+        this.membershipRoleRepository = membershipRoleRepository;
+        this.projectRepository = projectRepository;
     }
 
     public boolean sameDepartment(UUID membershipIdA, UUID membershipIdB){
@@ -105,6 +113,10 @@ public class MessagingPolicy {
         Set<UUID> result = new java.util.HashSet<>();
         taskAssignmentRepository.findByTaskIdAndEndedAtIsNull(taskId).ifPresent(a -> result.add(a.getAssignedByMembershipId()));
         projectMemberRepository.findByProjectIdAndRemovedAtIsNull(task.getProjectId()).stream().filter(pm -> pm.getProjectRole() ==  ProjectRole.OWNER || pm.getProjectRole() == ProjectRole.MANAGER).forEach(pm -> result.add(pm.getOrganizationMembershipId()));
+        projectRepository.findById(task.getProjectId()).ifPresent(project ->
+                result.addAll(membershipRoleRepository.findMembershipIdWithPermission(
+                        project.getOrganizationId(),"ORG_MANAGE"
+                )));
         return result;
     }
 

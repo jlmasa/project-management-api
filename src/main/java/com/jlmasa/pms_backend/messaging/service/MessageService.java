@@ -11,6 +11,7 @@ import com.jlmasa.pms_backend.messaging.policy.MessagingDecision;
 import com.jlmasa.pms_backend.messaging.policy.MessagingPolicy;
 import com.jlmasa.pms_backend.messaging.realtime.MessagePublisher;
 import com.jlmasa.pms_backend.messaging.repository.ConversationRepository;
+import com.jlmasa.pms_backend.messaging.repository.MessageMentionRepository;
 import com.jlmasa.pms_backend.messaging.repository.MessageRepository;
 import com.jlmasa.pms_backend.notification.domain.ActivityLog;
 import com.jlmasa.pms_backend.notification.domain.AuditLog;
@@ -37,11 +38,14 @@ public class MessageService {
     private final ActivityLogRepository activityLogRepository;
     private final AuditLogRepository auditLogRepository;
     private final Clock clock;
+    private final MessageMentionRepository mentionRepository;
+    private final MessageAttachmentService attachmentService;
+
     public MessageService(ConversationRepository conversationRepository, MessageRepository
  messageRepository,
                           OrganizationMembershipRepository membershipRepository, MessagingPolicy messagingPolicy,
                           ActivityLogRepository activityLogRepository, AuditLogRepository auditLogRepository, Clock
- clock) {
+ clock, MessageMentionRepository mentionRepository, MessageAttachmentService attachmentService) {
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
         this.membershipRepository = membershipRepository;
@@ -49,6 +53,8 @@ public class MessageService {
         this.activityLogRepository = activityLogRepository;
         this.auditLogRepository = auditLogRepository;
         this.clock = clock;
+        this.mentionRepository = mentionRepository;
+        this.attachmentService = attachmentService;
     }
 
     @Transactional
@@ -56,8 +62,9 @@ public class MessageService {
                         UUID parentMessageId, List<UUID> mentionedMembershipIds, List<UUID> attachmentFileVersionIds) {
         validateInput(body, messageType, attachmentFileVersionIds);
 
-        Conversation conversation = conversationRepository.findById(conversationId)
-                .orElseThrow(() -> denied(principal, "MESSAGE_SEND_DENIED", "CONVERSATION_NOT_FOUND"));
+        Conversation conversation = conversationRepository.findByIdForUpdate(conversationId)
+                .orElseThrow(()-> denied(principal, "MESSAGE_SEND_DENIED", "CONVERSATION_NOT_FOUND"));
+
         if (!conversation.getOrganizationId().equals(principal.organizationId())) {
             throw denied(principal, "MESSAGE_SEND_DENIED", "CONVERSATION_NOT_FOUND");
         }
@@ -82,7 +89,19 @@ public class MessageService {
         }
 
         Message message = new Message(conversation, principal.membershipId(), body, clock.instant());
+        if (messageType != null){
+            message.withType(messageType);
+        }
+        if (parentMessageId != null){
+            message.replyTo(messageRepository.getReferenceById(parentMessageId));
+        }
         message = messageRepository.save(message);
+        for (UUID mentioned : mentionedMembershipIds == null ? List.<UUID>of() : mentionedMembershipIds){
+            mentionRepository.save(new com.jlmasa.pms_backend.messaging.domain.MessageMention(message,mentioned,clock.instant()));
+        }
+        for (UUID versionId: attachmentFileVersionIds == null ? List.<UUID>of() : attachmentFileVersionIds){
+            attachmentService.attachInternal(principal, message.getId(), versionId);
+        }
 
         ActivityLog activity = new ActivityLog(null, "MESSAGE_SENT", principal.membershipId(),
                  clock.instant());
@@ -124,5 +143,10 @@ public class MessageService {
         event.withDetails("{\"reason\":\"" + reasonCode + "\"}");
         auditLogRepository.save(event);
         return new AccessDeniedException(reasonCode);
+    }
+    @Transactional(readOnly = true)
+    public String displayNameOf(UUID membershipId){
+        return membershipRepository.findById(membershipId)
+                .map(m -> m.getUser().getDisplayName()).orElse("Unknown");
     }
 }

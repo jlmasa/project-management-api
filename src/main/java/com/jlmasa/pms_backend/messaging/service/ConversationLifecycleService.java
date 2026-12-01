@@ -9,6 +9,7 @@ import com.jlmasa.pms_backend.messaging.realtime.MessagePublisher;
 import com.jlmasa.pms_backend.messaging.repository.ConversationRepository;
 import com.jlmasa.pms_backend.messaging.repository.MessageRepository;
 import com.jlmasa.pms_backend.notification.domain.ActivityLog;
+import com.jlmasa.pms_backend.task.repository.TaskRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +26,7 @@ public class ConversationLifecycleService {
     private final ActivityLogRepository activityLogRepository;
     private final Clock clock;
     private MessagePublisher messagePublisher;
+    private TaskRepository taskRepository;
 
     public ConversationLifecycleService(ConversationRepository conversationRepository,
                                         MessageRepository messageRepository, ActivityLogRepository activityLogRepository, Clock clock) {
@@ -62,6 +64,7 @@ public class ConversationLifecycleService {
     @Transactional
     public Conversation startNextCycle(UUID taskId, UUID organizationId, UUID actingMembershipId,
                                        java.util.Set<UUID> authorizedMembershipIds) {
+        taskRepository.findByIdForUpdate(taskId).orElseThrow();
         int nextCycle = conversationRepository.findHighestCycle(taskId) + 1;
         Conversation conversation = conversationRepository.save(
                 Conversation.forTask(organizationId, taskId, nextCycle, actingMembershipId, clock.instant()));

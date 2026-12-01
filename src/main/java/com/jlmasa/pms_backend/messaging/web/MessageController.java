@@ -31,7 +31,9 @@ public class MessageController {
         List<UUID> mentions = request.mentionedMembershipId() == null ? List.of() : request.mentionedMembershipId();
         List<UUID> attachments = request.attachmentFileVersionIds() == null ? List.of() : request.attachmentFileVersionIds();
         Message message = messageService.send(principal, conversationId, request.body(), type, request.parentMessageId(), mentions, attachments);
-        return new MessageResponse(message.getId(), conversationId, "(resolve display name)", message.getBody(),
+
+        return new MessageResponse(message.getId(), conversationId,
+                messageService.displayNameOf(message.getSenderMembershipId()), message.getBody(),
                 message.getMessageType().name(), message.getCreatedAt());
     }
 }
