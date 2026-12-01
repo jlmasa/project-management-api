@@ -6,8 +6,10 @@ import com.jlmasa.pms_backend.identity.repository.OrganizationMembershipReposito
 import com.jlmasa.pms_backend.messaging.domain.Conversation;
 import com.jlmasa.pms_backend.messaging.domain.Message;
 import com.jlmasa.pms_backend.messaging.domain.MessageType;
+import com.jlmasa.pms_backend.messaging.dto.MessageResponse;
 import com.jlmasa.pms_backend.messaging.policy.MessagingDecision;
 import com.jlmasa.pms_backend.messaging.policy.MessagingPolicy;
+import com.jlmasa.pms_backend.messaging.realtime.MessagePublisher;
 import com.jlmasa.pms_backend.messaging.repository.ConversationRepository;
 import com.jlmasa.pms_backend.messaging.repository.MessageRepository;
 import com.jlmasa.pms_backend.notification.domain.ActivityLog;
@@ -27,8 +29,7 @@ import java.util.UUID;
 @Service
 public class MessageService {
 
-    private static final int MAX_BODY_LENGTH = 1000;
-
+    private static final int MAX_BODY_LENGTH = 10000;
     private final ConversationRepository conversationRepository;
     private final MessageRepository messageRepository;
     private final OrganizationMembershipRepository membershipRepository;
@@ -36,10 +37,11 @@ public class MessageService {
     private final ActivityLogRepository activityLogRepository;
     private final AuditLogRepository auditLogRepository;
     private final Clock clock;
-
-    public MessageService(ConversationRepository conversationRepository, MessageRepository messageRepository,
+    public MessageService(ConversationRepository conversationRepository, MessageRepository
+ messageRepository,
                           OrganizationMembershipRepository membershipRepository, MessagingPolicy messagingPolicy,
-                          ActivityLogRepository activityLogRepository, AuditLogRepository auditLogRepository, Clock clock){
+                          ActivityLogRepository activityLogRepository, AuditLogRepository auditLogRepository, Clock
+ clock) {
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
         this.membershipRepository = membershipRepository;
@@ -63,6 +65,7 @@ public class MessageService {
         MessagingDecision decision = messagingPolicy.canSend(principal.membershipId(), conversation);
         if (!decision.allowed()) {
             throw denied(principal, "MESSAGE_SEND_DENIED", decision.reasonCode());
+
         }
         if (parentMessageId != null) {
             Message parent = messageRepository.findById(parentMessageId).orElseThrow();
@@ -70,44 +73,53 @@ public class MessageService {
                 throw new IllegalArgumentException("parentMessageId must be in the same conversation.");
             }
         }
+
         for (UUID mentioned : mentionedMembershipIds == null ? List.<UUID>of() : mentionedMembershipIds) {
             MessagingDecision mentionDecision = messagingPolicy.canMention(mentioned, conversation);
             if (!mentionDecision.allowed()) {
                 throw denied(principal, "MESSAGE_SEND_DENIED", "MENTION_" + mentionDecision.reasonCode());
             }
         }
+
         Message message = new Message(conversation, principal.membershipId(), body, clock.instant());
         message = messageRepository.save(message);
 
-        ActivityLog activity = new ActivityLog(null, "MESSAGE_SENT", principal.membershipId(), clock.instant());
+        ActivityLog activity = new ActivityLog(null, "MESSAGE_SENT", principal.membershipId(),
+                 clock.instant());
         activity.withProjectAndTask(null, conversation.getTaskId());
         activityLogRepository.save(activity);
-
+// Step 10: publish AFTER commit — never inline inside this method body (T-6, Part 2 Step 3.14).
         UUID finalConversationId = conversationId;
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
+// webSocketPublisher.publishNewMessage(finalConversationId, messageId); — Phase 9.
+// notificationService.notifyMentioned(mentionedMembershipIds); — Phase 9.
             }
         });
         return message;
     }
-    private void validateInput(String body, MessageType messageType, List<UUID> attachmentFileVersionIds){
+    private void validateInput(String body, MessageType messageType, List<UUID> attachmentFileVersionIds) {
         boolean hasAttachment = attachmentFileVersionIds != null && !attachmentFileVersionIds.isEmpty();
-        if(messageType == MessageType.TEXT && (body == null || body.isBlank())){
+        if (messageType == MessageType.TEXT && (body == null || body.isBlank())) {
             throw new IllegalArgumentException("body is required for TEXT messages.");
         }
-        if(messageType == MessageType.FILE && (body == null || body.isBlank()) && !hasAttachment){
-            throw new IllegalArgumentException("A FILE message needs either a body o rat least one attachment.");
+        if (messageType == MessageType.FILE && (body == null || body.isBlank()) && !hasAttachment) {
+            throw new IllegalArgumentException("A FILE message needs either a body or at least one attachment.");
+
         }
-        if(messageType == MessageType.SYSTEM){
+        if (messageType == MessageType.SYSTEM) {
+
             throw new IllegalArgumentException("messageType SYSTEM may not be sent by a client.");
         }
-        if(body != null && body.length() > MAX_BODY_LENGTH){
-            throw new IllegalArgumentException("body exceeds the maximum length of " + MAX_BODY_LENGTH + ".");
+        if (body != null && body.length() > MAX_BODY_LENGTH) {
+            throw new IllegalArgumentException("body exceeds the maximum length of " + MAX_BODY_LENGTH +
+                     ".");
         }
     }
-    private AccessDeniedException denied(PmsPrincipal principal, String action, String reasonCode){
-        AuditLog event = new AuditLog(principal.organizationId(), action, "message", null, clock.instant());
+    private AccessDeniedException denied(PmsPrincipal principal, String action, String reasonCode) {
+        AuditLog event = new AuditLog(principal.organizationId(), action, "messages", null,
+                 clock.instant());
         event.withActor(principal.membershipId());
         event.withDetails("{\"reason\":\"" + reasonCode + "\"}");
         auditLogRepository.save(event);

@@ -5,6 +5,7 @@ import com.jlmasa.pms_backend.messaging.domain.ClosureReason;
 import com.jlmasa.pms_backend.messaging.domain.Conversation;
 import com.jlmasa.pms_backend.messaging.domain.ConversationStatus;
 import com.jlmasa.pms_backend.messaging.domain.Message;
+import com.jlmasa.pms_backend.messaging.realtime.MessagePublisher;
 import com.jlmasa.pms_backend.messaging.repository.ConversationRepository;
 import com.jlmasa.pms_backend.messaging.repository.MessageRepository;
 import com.jlmasa.pms_backend.notification.domain.ActivityLog;
@@ -23,6 +24,7 @@ public class ConversationLifecycleService {
     private final MessageRepository messageRepository;
     private final ActivityLogRepository activityLogRepository;
     private final Clock clock;
+    private MessagePublisher messagePublisher;
 
     public ConversationLifecycleService(ConversationRepository conversationRepository,
                                         MessageRepository messageRepository, ActivityLogRepository activityLogRepository, Clock clock) {
@@ -53,6 +55,8 @@ public class ConversationLifecycleService {
         ActivityLog activity = new ActivityLog(null, "CONVERSATION_CLOSED", actingMembershipId, now);
         activity.withProjectAndTask(null, taskId);
         activityLogRepository.save(activity);
+        messagePublisher.publishConversationClosed(conversation.getId());
+
     }
 
     @Transactional

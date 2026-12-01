@@ -82,6 +82,23 @@ public class Notification {
     public Instant getCreatedAt() { return createdAt; }
     public Instant getReadAt() { return readAt; }
     public Instant getDismissedAt() { return dismissedAt; }
+
+    public UUID getTargetProjectId() {
+        return targetProjectId;
+    }
+
+    public UUID getTargetTaskId() {
+        return targetTaskId;
+    }
+
+    public UUID getTargetConversationId() {
+        return targetConversationId;
+    }
+
+    public UUID getTargetMessageId() {
+        return targetMessageId;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

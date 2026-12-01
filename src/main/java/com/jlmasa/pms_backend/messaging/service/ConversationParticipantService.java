@@ -5,6 +5,7 @@ import com.jlmasa.pms_backend.messaging.domain.ConversationParticipant;
 import com.jlmasa.pms_backend.messaging.domain.ParticipantRole;
 import com.jlmasa.pms_backend.messaging.policy.MessagingDecision;
 import com.jlmasa.pms_backend.messaging.policy.MessagingPolicy;
+import com.jlmasa.pms_backend.messaging.realtime.StaleSubscriptionRegistry;
 import com.jlmasa.pms_backend.messaging.repository.ConversationParticipantRepository;
 import com.jlmasa.pms_backend.messaging.repository.ConversationRepository;
 import org.springframework.security.access.AccessDeniedException;
@@ -21,6 +22,7 @@ public class ConversationParticipantService {
     private final ConversationParticipantRepository participantRepository;
     private final MessagingPolicy messagingPolicy;
     private final Clock clock;
+    private StaleSubscriptionRegistry subscriptionRegistry;
 
     public ConversationParticipantService(ConversationRepository conversationRepository,
                                           ConversationParticipantRepository participantRepository,
@@ -53,6 +55,7 @@ public class ConversationParticipantService {
         requireModeratorOrTaskManager(actingMembershipId, conversation);
         ConversationParticipant participant = participantRepository.findActive(conversationId, targetMembershipId).orElseThrow();
         participant.remove(clock.instant());
+        subscriptionRegistry.remove(conversationId, targetMembershipId);
     }
 
     private void requireModeratorOrTaskManager(UUID actingMembershipId, Conversation conversation){

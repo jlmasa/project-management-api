@@ -19,4 +19,15 @@ public interface MembershipRoleRepository extends JpaRepository<MembershipRole, 
         where mr.membership.id = :membershipId
 """)
     List<String> findPermissionCodesForMembership(@Param("membershipId") UUID membershipId);
+
+    @Query("""
+        select distinct mr.membership.id
+        from membershipRole mr
+        join RolePermission rp on rp.role.id = mr.role.id
+        join Permission p on p.id = rp.permission.id
+        where mr.membership.organization.id = :organizationId
+            and p.code = :permissionCode
+            and mr.membership.membershipStatus = 'ACTIVE'
+""")
+    List<UUID> findMembershipIdWithPermission(@Param("organization") UUID organizationId, @Param("permissionCode") String permissionCode);
 }

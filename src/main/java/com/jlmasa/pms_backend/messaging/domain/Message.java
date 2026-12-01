@@ -66,6 +66,14 @@ public class Message {
     public Instant getEditedAt() {return editedAt;}
     public Instant getDeletedAt() {return deletedAt;}
 
+    public void replyTo(Message parent){
+        this.parentMessage = parent;
+    }
+
+    public void withType(MessageType type){
+        this.messageType = Objects.requireNonNull(type, "messageType");
+    }
+
     @Override
     public boolean equals(Object o){
         if(this == o) return true;

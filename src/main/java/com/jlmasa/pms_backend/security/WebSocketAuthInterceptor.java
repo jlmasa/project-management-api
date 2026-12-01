@@ -8,7 +8,9 @@ import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.stereotype.Component;
 
+@Component
 public class WebSocketAuthInterceptor implements ChannelInterceptor {
 
     private final JwtDecoder jwtDecoder;
@@ -20,18 +22,18 @@ public class WebSocketAuthInterceptor implements ChannelInterceptor {
     }
 
     @Override
-    public Message<?> preSend(Message<?> message, MessageChannel channel){
+    public Message<?> preSend(Message<?> message, MessageChannel channel) {
         StompHeaderAccessor accessor = StompHeaderAccessor.wrap(message);
-        if(StompCommand.CONNECT.equals(accessor.getCommand())){
+        if (StompCommand.CONNECT.equals(accessor.getCommand())) {
             String authHeader = accessor.getFirstNativeHeader("Authorization");
-            if(authHeader == null || !authHeader.startsWith("Bearer ")){
-                throw new BadCredentialsException("Missing bearer token on CONNECT");
+            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                throw new BadCredentialsException("Missing bearer token on CONNECT.");
             }
-            try{
+            try {
                 Jwt jwt = jwtDecoder.decode(authHeader.substring("Bearer ".length()));
                 var authentication = membershipAuthenticationConverter.convert(jwt);
                 accessor.setUser(authentication);
-            }catch (Exception ex){
+            } catch (Exception ex) {
                 throw new BadCredentialsException("Invalid or expired token.", ex);
             }
         }

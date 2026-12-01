@@ -6,6 +6,7 @@ import com.jlmasa.pms_backend.assignment.repository.TaskAssignmentRepository;
 import com.jlmasa.pms_backend.audit.repository.ActivityLogRepository;
 import com.jlmasa.pms_backend.identity.domain.MembershipStatus;
 import com.jlmasa.pms_backend.identity.repository.OrganizationMembershipRepository;
+import com.jlmasa.pms_backend.messaging.realtime.StaleSubscriptionRegistry;
 import com.jlmasa.pms_backend.notification.domain.ActivityLog;
 import com.jlmasa.pms_backend.security.PmsPrincipal;
 import com.jlmasa.pms_backend.security.authz.PermissionService;
@@ -32,6 +33,7 @@ public class AssignmentService {
     private final ActivityLogRepository activityLogRepository;
     private final Clock clock;
     private final WorkSessionService workSessionService;
+    private StaleSubscriptionRegistry subscriptionRegistry;
 
     public AssignmentService(TaskRepository taskRepository, TaskAssignmentRepository taskAssignmentRepository, OrganizationMembershipRepository membershipRepository, ProjectAccessService projectAccessService,
                              PermissionService permissionService, ActivityLogRepository activityLogRepository, Clock clock, WorkSessionService workSessionService){
@@ -73,12 +75,13 @@ public class AssignmentService {
         UUID previousAssignee = current.getAssignedToMembershipId();
         current.end(AssignmentEndReason.REASSIGNED, clock.instant());
         stopRunningWorkSessionForReassignment(current.getId());
-
+        subscriptionRegistry.removeMembershipEverywhere(previousAssignee);
         TaskAssignment next = taskAssignmentRepository.save(new TaskAssignment(
                 taskId, newAssigneeMembershipId, principal.membershipId(),
                 newAssignee.getDepartment() != null ? newAssignee.getDepartment().getId() : null, clock.instant()));
         log(task, principal.membershipId(), "TASK_REASSIGNED", previousAssignee, newAssigneeMembershipId);
         return next;
+
     }
 
     @Transactional(readOnly = true)

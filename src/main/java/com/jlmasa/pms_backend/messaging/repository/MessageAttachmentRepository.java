@@ -10,4 +10,6 @@ import java.util.UUID;
 public interface MessageAttachmentRepository extends JpaRepository<MessageAttachment, MessageAttachmentId> {
 
     List<MessageAttachment> findByFileVersionId(UUID fileVersionId);
+
+    List<MessageAttachment> findByMessageId(UUID messageId);
 }

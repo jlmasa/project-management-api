@@ -6,6 +6,7 @@ import com.jlmasa.pms_backend.identity.domain.Organization;
 import com.jlmasa.pms_backend.identity.domain.OrganizationMembership;
 import com.jlmasa.pms_backend.identity.domain.UserAccount;
 import com.jlmasa.pms_backend.identity.repository.OrganizationMembershipRepository;
+import com.jlmasa.pms_backend.messaging.realtime.StaleSubscriptionRegistry;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,7 @@ public class MembershipService {
 
     private final OrganizationMembershipRepository membershipRepository;
     private final Clock clock;
+    private StaleSubscriptionRegistry subscriptionRegistry;
 
     public MembershipService(OrganizationMembershipRepository membershipRepository, Clock clock){
         this.membershipRepository = membershipRepository;
@@ -50,6 +52,7 @@ public class MembershipService {
     @Transactional
     public void suspend(OrganizationMembership membership){
         membership.suspend();
+        subscriptionRegistry.removeMembershipEverywhere(membership.getId());
     }
     @Transactional
     public void reactivate(OrganizationMembership membership){

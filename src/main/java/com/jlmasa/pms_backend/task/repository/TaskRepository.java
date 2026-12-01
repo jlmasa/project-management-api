@@ -3,13 +3,16 @@ package com.jlmasa.pms_backend.task.repository;
 import com.jlmasa.pms_backend.task.domain.Task;
 import com.jlmasa.pms_backend.task.domain.TaskBoardRow;
 import com.jlmasa.pms_backend.task.domain.TaskStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface TaskRepository extends JpaRepository<Task, UUID> {
@@ -35,4 +38,8 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     )
 """)
     List<Task> findTaskBlockedBy(@Param("completedTaskId") UUID completedTaskId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select t from Task t where t.id =:id")
+    Optional<Task> findByIdForUpdate(@Param("id") UUID id);
 }

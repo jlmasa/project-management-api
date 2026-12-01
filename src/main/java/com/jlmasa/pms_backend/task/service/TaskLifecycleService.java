@@ -8,6 +8,7 @@ import com.jlmasa.pms_backend.audit.repository.ActivityLogRepository;
 import com.jlmasa.pms_backend.audit.repository.AuditLogRepository;
 import com.jlmasa.pms_backend.messaging.domain.ClosureReason;
 import com.jlmasa.pms_backend.messaging.policy.MessagingPolicy;
+import com.jlmasa.pms_backend.messaging.realtime.StaleSubscriptionRegistry;
 import com.jlmasa.pms_backend.messaging.service.ConversationLifecycleService;
 import com.jlmasa.pms_backend.notification.domain.ActivityLog;
 import com.jlmasa.pms_backend.task.domain.Task;
@@ -35,6 +36,7 @@ public class TaskLifecycleService {
     private final WorkSessionService workSessionService;
     private final ConversationLifecycleService conversationLifecycleService;
     private final MessagingPolicy messagingPolicy;
+    private StaleSubscriptionRegistry subscriptionRegistry;
 
     public TaskLifecycleService(TaskRepository taskRepository, TaskAssignmentRepository taskAssignmentRepository, ActivityLogRepository activityLogRepository,
                                 AuditLogRepository auditLogRepository, Clock clock, WorkSessionService workSessionService, ConversationLifecycleService conversationLifecycleService, MessagingPolicy messagingPolicy){
@@ -70,6 +72,7 @@ public class TaskLifecycleService {
         activity.withValues("{\"status\":\"" +previousStatus + "\"}", "{\"status\":\""+closingStatus+ "\"}", null);
         activityLogRepository.save(activity);
         registerAfterCommitNotification(task.getId(), closingStatus);
+        subscriptionRegistry.removeMembershipEverywhere(actorMembershipId);
     }
 
     @Transactional

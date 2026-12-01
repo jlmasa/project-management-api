@@ -88,6 +88,16 @@ public class Project {
         this.updatedAt = now;
     }
 
+    public void rename(String newName, Instant now){
+        this.name = Objects.requireNonNull(newName, "name");
+        this.updatedAt = now;
+    }
+
+    public void describe(String newDescription, Instant now){
+        this.description = newDescription;
+        this.updatedAt = now;
+    }
+
     public UUID getId() {return id;}
     public UUID getOrganizationId() {return organizationId;}
     public UUID getCreatedByMembershipId() {return createdByMembershipId;}
