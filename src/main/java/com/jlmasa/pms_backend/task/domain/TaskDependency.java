@@ -16,18 +16,20 @@ public class TaskDependency {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @MapsId("taskId")
-    @JoinColumn(name = "task_id", nullable = false)
+    @JoinColumn(name = "task_id", nullable = false, updatable = false)
     private Task task;
 
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @MapsId("dependsOnTaskId")
-    @JoinColumn(name = "depends_on_task_id", nullable = false)
+    @JoinColumn(name = "depends_on_task_id", nullable = false, updatable = false)
     private Task dependsOnTask;
 
-    @Column(name = "dependency_type", nullable = false) private  String dependencyType;
+    @Column(name = "dependency_type", nullable = false, length=30)
+    private  String dependencyType;
 
-    @Column(name = "created_by_membership_id", nullable = false, updatable = false) private UUID createdByMembershipId;
+    @Column(name = "created_by_membership_id", nullable = false, updatable = false)
+    private UUID createdByMembershipId;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -49,23 +51,18 @@ public class TaskDependency {
     public TaskDependencyId getId() {
         return id;
     }
-
     public Task getTask() {
         return task;
     }
-
     public Task getDependsOnTask() {
         return dependsOnTask;
     }
-
     public String getDependencyType() {
         return dependencyType;
     }
-
     public UUID getCreatedByMembershipId() {
         return createdByMembershipId;
     }
-
     public Instant getCreatedAt() {
         return createdAt;
     }

@@ -56,15 +56,16 @@ public class FileVersion {
         this.createdAt = now;
     }
 
-    public UUID getId() {return id;}
-    public PmsFile getFile() {return file;}
-    public int getVersionNumber() {return versionNumber;}
-    public String getStorageKey() {return storageKey;}
-    public String getFilename() {return filename;}
-    public String getMimeType() {return mimeType;}
-    public Long getSizeBytes() {return sizeBytes;}
-    public UUID getUploadedByMembershipId(){return uploadedByMembershipId;}
-    public Instant getCreatedAt() {return createdAt;}
+    public UUID getId() { return id; }
+    public PmsFile getFile() { return file; }
+    public int getVersionNumber() { return versionNumber; }
+    public String getStorageKey() { return storageKey; }
+    public String getFilename() { return filename; }
+    public String getMimeType() { return mimeType; }
+    public Long getSizeBytes() { return sizeBytes; }
+    public String getChecksum() { return checksum; }
+    public UUID getUploadedByMembershipId() {return uploadedByMembershipId; }
+    public Instant getCreatedAt() { return createdAt; }
 
     @Override
     public boolean equals(Object o){

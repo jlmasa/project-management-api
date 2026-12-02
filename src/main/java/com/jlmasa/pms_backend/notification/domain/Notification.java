@@ -72,6 +72,7 @@ public class Notification {
     public void markRead(Instant now) { this.readAt = now; }
     public void dismiss(Instant now) { this.dismissedAt = now; }
     public boolean isUnread() { return readAt == null; }
+
     public UUID getId() { return id; }
     public UUID getOrganizationId() { return organizationId; }
     public UUID getRecipientMembershipId() { return recipientMembershipId; }

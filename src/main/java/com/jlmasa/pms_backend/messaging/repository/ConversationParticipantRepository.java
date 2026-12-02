@@ -12,9 +12,9 @@ import java.util.UUID;
 public interface ConversationParticipantRepository extends JpaRepository<ConversationParticipant, ConversationParticipantId> {
 
     @Query("""
-        select cp from ConversationParticipant cp
-        where cp.conversation.id =:conversationId 
-        and cp.id.organizationMembershipId =:membershipId and cp.removedAt is null
+        select cp from ConversationParticipant  cp
+        where cp.conversation.id = :conversationId and cp.organizationMembershipId = :membershipId and
+        cp.removedAt is null
 """)
     Optional<ConversationParticipant> findActive(@Param("conversationId") UUID conversationId, @Param("membershipId") UUID membershipId);
 }

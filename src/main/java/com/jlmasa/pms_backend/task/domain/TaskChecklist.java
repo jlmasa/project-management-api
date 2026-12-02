@@ -18,14 +18,15 @@ public class TaskChecklist {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "task_id")
-
+    @JoinColumn(name = "task_id", nullable = false, updatable = false)
     private Task task;
-    @Column(name = "title", nullable = false) private String title;
 
-    @Column(name ="position", nullable = false) private int position;
+    @Column(name = "title", nullable = false)
+    private String title;
 
-    @CreationTimestamp
+    @Column(name ="position", nullable = false)
+    private int position;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -38,7 +39,7 @@ public class TaskChecklist {
         this.createdAt = now;
     }
 
-    public void reoder(int newPosition) {this.position = newPosition;}
+    public void reorder(int newPosition) {this.position = newPosition;}
 
     public UUID getId() {
         return id;

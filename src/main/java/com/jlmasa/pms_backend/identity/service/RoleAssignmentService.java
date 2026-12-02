@@ -3,7 +3,7 @@ package com.jlmasa.pms_backend.identity.service;
 import com.jlmasa.pms_backend.audit.repository.AuditLogRepository;
 import com.jlmasa.pms_backend.identity.domain.*;
 import com.jlmasa.pms_backend.identity.repository.*;
-import com.jlmasa.pms_backend.notification.domain.AuditLog;
+import com.jlmasa.pms_backend.audit.domain.AuditLog;
 import com.jlmasa.pms_backend.security.PmsPrincipal;
 import jakarta.transaction.Transactional;
 import org.springframework.security.access.AccessDeniedException;

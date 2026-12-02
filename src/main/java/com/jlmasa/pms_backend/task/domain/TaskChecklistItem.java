@@ -17,20 +17,24 @@ public class TaskChecklistItem {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY,  optional = false)
-    @JoinColumn(name = "checklist_id")
+    @JoinColumn(name = "checklist_id", nullable = false, updatable = false)
     private TaskChecklist checklist;
 
-    @Column(name = "title", nullable = false) private String title;
+    @Column(name = "title", nullable = false)
+    private String title;
 
-    @Column(name="is_completed", nullable = false) private Boolean completed;
+    @Column(name="is_completed", nullable = false)
+    private Boolean completed;
 
 
     @Column(name = "completed_by_membership_id")
     private UUID completedByMembershipId;
 
-    @Column(name = "completed_at") private Instant completedAt;
+    @Column(name = "completed_at")
+    private Instant completedAt;
 
-    @Column(name = "position", nullable = false) private Integer position;
+    @Column(name = "position", nullable = false)
+    private Integer position;
 
     protected TaskChecklistItem(){}
 

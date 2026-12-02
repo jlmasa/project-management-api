@@ -13,14 +13,15 @@ import java.util.UUID;
 public class Message {
 
     @Id @UuidGenerator(style = UuidGenerator.Style.TIME)
-    @Column(name = "id", nullable = false, updatable = false) private UUID id;
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "conversation_id", nullable = false)
+    @JoinColumn(name = "conversation_id", nullable = false, updatable = false)
     private Conversation conversation;
 
 
-    @Column(name = "sender_membership_id", nullable = false)
+    @Column(name = "sender_membership_id", nullable = false, updatable = false)
     private UUID senderMembershipId;
 
     @ManyToOne(fetch = FetchType.LAZY)

@@ -23,7 +23,7 @@ public class NotificationPreference {
     private String eventType;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "delivery_channel", nullable = false, updatable = false, length =10)
+    @Column(name = "delivery_channel", nullable = false, updatable = false, length = 10)
     private DeliveryChannel deliveryChannel;
 
     @Column(name = "is_enabled", nullable = false)

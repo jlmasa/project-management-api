@@ -18,8 +18,8 @@ public class ConversationParticipant {
     @JoinColumn(name = "conversation_id", nullable = false, updatable = false)
     private Conversation conversation;
 
-//    @Column(name = "organization_membership_id", insertable = false, updatable = false)
-//    private UUID organizationMembershipId;
+    @Column(name = "organization_membership_id", insertable = false, updatable = false)
+    private UUID organizationMembershipId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "participant_role", nullable = false, length = 10)
@@ -41,7 +41,7 @@ public class ConversationParticipant {
 
     public ConversationParticipant(Conversation conversation, UUID organizationMembershipId, ParticipantRole role, Instant now){
         this.conversation = Objects.requireNonNull(conversation, "conversation" );
-//        this.organizationMembershipId = Objects.requireNonNull(organizationMembershipId, "organizationMembershipId");
+        this.organizationMembershipId = Objects.requireNonNull(organizationMembershipId, "organizationMembershipId");
         this.id = new ConversationParticipantId(conversation.getId(), organizationMembershipId);
         this.participantRole = Objects.requireNonNull(role, "role"  );
         this.joinedAt = now;

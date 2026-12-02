@@ -1,7 +1,7 @@
 package com.jlmasa.pms_backend.audit.repository;
 
 import com.jlmasa.pms_backend.notification.domain.ActivityLog;
-import com.jlmasa.pms_backend.notification.domain.AuditLog;
+import com.jlmasa.pms_backend.audit.domain.AuditLog;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 

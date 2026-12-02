@@ -15,10 +15,10 @@ public class Task {
 
     @Id
     @UuidGenerator(style = UuidGenerator.Style.TIME)
-    @Column(name = "id")
+    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
-    @Column(name = "project_id", nullable = false)
+    @Column(name = "project_id", nullable = false, updatable = false)
     private UUID projectId;
 
     @Column(name = "milestone_id")

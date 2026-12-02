@@ -77,7 +77,8 @@ public class Conversation {
         c.name = name;
         return c;
     }
-    public static Conversation forTask(UUID organizationId, UUID taskId, int taskCycle, UUID createdByMembershipId, Instant now){
+    public static Conversation forTask(UUID organizationId, UUID taskId, int taskCycle,
+                                       UUID createdByMembershipId, Instant now){
         return new Conversation(organizationId, null, taskId, taskCycle, ConversationType.TASK, createdByMembershipId, now);
     }
 

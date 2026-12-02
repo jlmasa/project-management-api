@@ -60,7 +60,7 @@ public class WorkSession {
 
     public void end(UUID endedByMembershipId, SessionEndReason reason, Instant now){
         if(!isActive()){
-            throw new IllegalStateException("Work session" +id+" is already ended.");
+            throw new IllegalStateException("Work session " + id +" is already ended.");
         }
         this.endedByMembershipId = Objects.requireNonNull(endedByMembershipId, "endedByMembershipId");
         this.endReason = Objects.requireNonNull(reason, "reason");

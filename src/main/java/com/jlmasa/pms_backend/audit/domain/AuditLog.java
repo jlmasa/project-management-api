@@ -1,4 +1,4 @@
-package com.jlmasa.pms_backend.notification.domain;
+package com.jlmasa.pms_backend.audit.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -5,7 +5,7 @@ import com.jlmasa.pms_backend.messaging.domain.Conversation;
 import com.jlmasa.pms_backend.messaging.policy.MessagingDecision;
 import com.jlmasa.pms_backend.messaging.policy.MessagingPolicy;
 import com.jlmasa.pms_backend.messaging.repository.ConversationRepository;
-import com.jlmasa.pms_backend.notification.domain.AuditLog;
+import com.jlmasa.pms_backend.audit.domain.AuditLog;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.simp.stomp.StompCommand;
