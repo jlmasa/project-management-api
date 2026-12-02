@@ -14,7 +14,9 @@ import java.util.Set;
 @Service
 public class AccountService {
 
-    private static final Set<String> COMMON_PASSWORD_BLOCKLIST = Set.of("password", "password1", "12345678", "qwerty123", "letmein1","admin123");
+    private static final Set<String> COMMON_PASSWORD_BLOCKLIST = Set.of(
+            "password", "password1", "12345678", "qwerty123", "letmein1","admin123"
+    );
     private static final int MIN_PASSWORD_LENGTH = 10;
 
     private final UserAccountRepository userAccountRepository;

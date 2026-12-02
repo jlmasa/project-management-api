@@ -1,11 +1,7 @@
 package com.jlmasa.pms_backend.identity.bootstrap;
 
 import com.jlmasa.pms_backend.audit.repository.AuditLogRepository;
-import com.jlmasa.pms_backend.identity.domain.Department;
-import com.jlmasa.pms_backend.identity.domain.Organization;
-import com.jlmasa.pms_backend.identity.domain.OrganizationMembership;
-import com.jlmasa.pms_backend.identity.domain.Role;
-import com.jlmasa.pms_backend.identity.domain.UserAccount;
+import com.jlmasa.pms_backend.identity.domain.*;
 import com.jlmasa.pms_backend.identity.repository.*;
 import com.jlmasa.pms_backend.identity.service.AccountService;
 import com.jlmasa.pms_backend.identity.service.MembershipService;
@@ -53,29 +49,22 @@ public class FirstAdminInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args){
-        if(userAccountRepository.count() > 0 || !properties.isComplete()){
+        if (userAccountRepository.count() > 0 || !properties.isComplete()){
             return;
         }
-
-        Instant now  = clock.instant();
+        Instant now = clock.instant();
         Organization organization = organizationRepository.save(
-                new Organization(properties.orgName(), slugify(properties.orgName()),now));
-
-        Department adminDepartment = departmentRepository.save(
-                new Department(organization, "Administration", "ADMIN", now));
-
+                new Organization(properties.orgName(), slugify(properties.orgName()), now));
         Role orgAdminRole = roleRepository.save(
-                new Role(organization, "ORG_ADMIN", "Full Administrative access", true, now));
-
+                new Role(organization, "ORG_ADMIN", "Full administrative access", true, now));
         UserAccount admin = accountService.createAccount(
-                properties.adminEmail(), "Administrator", properties.adminPassword());
-
-        OrganizationMembership membership = membershipService.addMember(organization, admin, adminDepartment);
-        membershipRoleRepository.save(new com.jlmasa.pms_backend.identity.domain.MembershipRole(membership,orgAdminRole, null, now));
-
-        AuditLog event = new AuditLog(organization.getId(), "FIRST ADMIN CREATED", "organizations", organization.getId(), now);
+                properties.adminEmail(), "Administrator", properties.adminPassword()
+        );
+        OrganizationMembership membership = membershipService.addMember(organization, admin, null);
+        membershipRoleRepository.save(new MembershipRole(membership, orgAdminRole, null, now));
+        AuditLog event = new AuditLog(organization.getId(), "FIRST_ADMIN_CREATED", "organizations", organization.getId(), now);
         event.withActor(membership.getId());
-        event.withDetails("{\"adminEmail\":\""+admin.getEmail() +"\"}");
+        event.withDetails("{\"adminEmail\":\"" + admin.getEmail() + "\"}");
         auditLogRepository.save(event);
     }
     private static String slugify(String name){

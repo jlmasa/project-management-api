@@ -33,7 +33,8 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
             event.withRequestContext(request.getRemoteAddr(), request.getHeader("User-Agent"));
             auditLogRepository.save(event);
         }
-        ApiError body = new ApiError(clock.instant(), 403, "FORBIDDEN", ex.getMessage(), request.getRequestURI(),
+        ApiError body = new ApiError(clock.instant(), 403, "FORBIDDEN", ex.getMessage(),
+                request.getRequestURI(),
                 org.slf4j.MDC.get("correlationId"));
         RestAuthenticationEntryPoint.writeJson(response, 403, body);
     }

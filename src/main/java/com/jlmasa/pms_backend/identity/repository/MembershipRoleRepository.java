@@ -22,7 +22,7 @@ public interface MembershipRoleRepository extends JpaRepository<MembershipRole, 
 
     @Query("""
         select distinct mr.membership.id
-        from membershipRole mr
+        from MembershipRole mr
         join RolePermission rp on rp.role.id = mr.role.id
         join Permission p on p.id = rp.permission.id
         where mr.membership.organization.id = :organizationId

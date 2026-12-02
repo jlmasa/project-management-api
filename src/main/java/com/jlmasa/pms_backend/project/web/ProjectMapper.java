@@ -9,6 +9,8 @@ public final class ProjectMapper {
 
     }
     public static ProjectResponse toResponse(Project project){
-        return new ProjectResponse(project.getId(),project.getName(), project.getCode(),project.getProjectStatus(), project.getStartDate(), project.getDueDate(),project.getCreatedAt());
+        return new ProjectResponse(project.getId(),project.getName(), project.getCode(),
+                project.getProjectStatus(), project.getStartDate(), project.getDueDate(),
+                project.getCreatedAt());
     }
 }

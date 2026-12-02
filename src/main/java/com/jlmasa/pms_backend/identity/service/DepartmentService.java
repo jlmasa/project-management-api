@@ -29,9 +29,9 @@ public class DepartmentService {
 
     @Transactional(readOnly = true)
     public List<DepartmentResponse> listForOrganization(UUID organizationId){
-        return departmentRepository.findByOrganizationIdOrderByNameAsc(organizationId).stream().map(DepartmentService::toResponse).toList();
+        return departmentRepository.findByOrganizationIdOrderByNameAsc(organizationId).stream()
+                .map(DepartmentService::toResponse).toList();
     }
-
     @Transactional
     public DepartmentResponse create(UUID organizationId, String name, String code){
         if (departmentRepository.existsByOrganizationIdAndCode(organizationId, code)){
@@ -44,5 +44,4 @@ public class DepartmentService {
     private static DepartmentResponse toResponse(Department d){
         return new DepartmentResponse(d.getId(), d.getName(), d.getCode(), d.getCreatedAt());
     }
-
 }

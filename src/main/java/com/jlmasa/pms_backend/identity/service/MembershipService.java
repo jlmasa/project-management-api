@@ -28,15 +28,15 @@ public class MembershipService {
 
     @Transactional
     public OrganizationMembership addMember(Organization organization, UserAccount user, Department department){
-        Optional<OrganizationMembership> existing = membershipRepository.findActiveByUserAndOrganization(user.getId(), organization.getId());
-        if(existing.isPresent()){
+        Optional<OrganizationMembership> existing =
+                membershipRepository.findActiveByUserAndOrganization(user.getId(), organization.getId());
+        if (existing.isPresent()){
             throw new IllegalStateException("This user already has a membership in this organization");
         }
-        Objects.requireNonNull(department, "A membership requires a department.");
-        if(!department.getOrganization().getId().equals(organization.getId())){
+        if (department != null && !department.getOrganization().getId().equals(organization.getId())){
             throw new IllegalArgumentException("That department does not belong to this organization.");
         }
-        OrganizationMembership membership = new OrganizationMembership(organization, user, department,clock.instant());
+        OrganizationMembership membership = new OrganizationMembership(organization, user, department, clock.instant());
         return membershipRepository.save(membership);
     }
 

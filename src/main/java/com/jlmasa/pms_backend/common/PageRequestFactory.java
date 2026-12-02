@@ -14,8 +14,9 @@ public final class PageRequestFactory {
     private PageRequestFactory(){
     }
 
-    public static Pageable build(Integer page, Integer size, String sortField, String sortDirection, Set<String> sortWhitelist, String tiebreaker){
-        int resolvedPage = (page == null || page <0) ? 0 : page;
+    public static Pageable build(Integer page, Integer size, String sortField, String sortDirection,
+                                 Set<String> sortWhitelist, String tiebreaker){
+        int resolvedPage = (page == null || page < 0) ? 0 : page;
         int resolvedSize = (page == null || size <= 0) ? DEFAULT_PAGE_SIZE : Math.min(size, MAX_PAGE_SIZE);
 
         Sort.Direction direction = "DESC".equalsIgnoreCase(sortDirection) ? Sort.Direction.DESC : Sort.Direction.ASC;
