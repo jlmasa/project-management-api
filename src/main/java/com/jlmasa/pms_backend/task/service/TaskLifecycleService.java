@@ -100,7 +100,7 @@ public class TaskLifecycleService {
     }
 
     private void startNextTaskConversationCycle(UUID taskId){
-        conversationLifecycleService.startNextCycle(taskId, null,  null, messagingPolicy.authorizedSet(taskId));
+       conversationLifecycleService.startNextCycle(taskId, null, null, messagingPolicy.authorizedSet(taskId));
     }
 
     private void registerAfterCommitNotification(UUID taskId, TaskStatus closingStatus){

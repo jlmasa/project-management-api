@@ -30,17 +30,21 @@ public class MessagingPolicy {
     private final TaskAssignmentRepository taskAssignmentRepository;
     private final ProjectMemberRepository projectMemberRepository;
     private final PermissionService permissionService;
+    private final MembershipRoleRepository membershipRoleRepository;
+    private final ProjectRepository projectRepository;
 
     public MessagingPolicy(OrganizationMembershipRepository membershipRepository,
                            ConversationParticipantRepository participantRepository, TaskRepository taskRepository,
                            TaskAssignmentRepository taskAssignmentRepository, ProjectMemberRepository projectMemberRepository,
-                           PermissionService permissionService){
+                           PermissionService permissionService,MembershipRoleRepository membershipRoleRepository, ProjectRepository projectRepository){
         this.membershipRepository = membershipRepository;
         this.participantRepository = participantRepository;
         this.taskRepository = taskRepository;
         this.taskAssignmentRepository = taskAssignmentRepository;
         this.projectMemberRepository = projectMemberRepository;
         this.permissionService = permissionService;
+        this.membershipRoleRepository = membershipRoleRepository;
+        this.projectRepository = projectRepository;
     }
     public boolean sameDepartment(UUID membershipIdA, UUID membershipIdB){
         Department a = membershipRepository.findById(membershipIdA).orElseThrow().getDepartment();
@@ -120,6 +124,11 @@ public class MessagingPolicy {
                 .filter(pm -> pm.getProjectRole() ==
                         ProjectRole.OWNER || pm.getProjectRole() == ProjectRole.MANAGER)
                 .forEach(pm -> result.add(pm.getOrganizationMembershipId()));
+        projectRepository.findById(task.getProjectId()).ifPresent(project -> {
+            result.addAll(membershipRoleRepository.findMembershipIdWithPermission(
+                    project.getOrganizationId(), "ORG_MANAGE"
+            ));
+        });
         return result;
     }
 }

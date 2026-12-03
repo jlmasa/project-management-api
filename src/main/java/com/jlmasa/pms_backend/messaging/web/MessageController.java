@@ -27,13 +27,15 @@ public class MessageController {
     @ResponseStatus(HttpStatus.CREATED)
     public MessageResponse send(PmsPrincipal principal, @PathVariable UUID conversationId,
                                 @Valid @RequestBody SendMessageRequest request){
-        MessageType type = request.messageType() == null ? MessageType.TEXT : MessageType.valueOf(request.messageType());
+        MessageType type = request.messageType() == null ? MessageType.TEXT :
+                MessageType.valueOf(request.messageType());
         List<UUID> mentions = request.mentionedMembershipId() == null ? List.of() : request.mentionedMembershipId();
         List<UUID> attachments = request.attachmentFileVersionIds() == null ? List.of() : request.attachmentFileVersionIds();
-        Message message = messageService.send(principal, conversationId, request.body(), type, request.parentMessageId(), mentions, attachments);
 
-        return new MessageResponse(message.getId(), conversationId,
-                messageService.displayNameOf(message.getSenderMembershipId()), message.getBody(),
+        Message message = messageService.send(principal, conversationId, request.body(), type,
+                request.parentMessageId(), mentions, attachments);
+
+        return new MessageResponse(message.getId(), conversationId, messageService.displayNameOf(message.getSenderMembershipId()), message.getBody(),
                 message.getMessageType().name(), message.getCreatedAt());
     }
 }
