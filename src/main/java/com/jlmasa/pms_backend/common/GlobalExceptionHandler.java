@@ -26,9 +26,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(com.jlmasa.pms_backend.assignment.service.InvalidTimerOperationException.class)
     public ResponseEntity<ApiError> handleInvalidTimerOperation(
             com.jlmasa.pms_backend.assignment.service.InvalidTimerOperationException ex,
-            jakarta.servlet.http.HttpServletRequest request
-    ){
-        ApiError body = new ApiError(clock.instant(), 409, "INVALID_TIMER_OPERATION", ex.getMessage(), request.getRequestURI(), org.slf4j.MDC.get("correlationId"));
+            jakarta.servlet.http.HttpServletRequest request) {
+        ApiError body = new ApiError(clock.instant(), 409, "INVALID_TIMER_OPERATION", ex.getMessage(),
+                request.getRequestURI(), org.slf4j.MDC.get("correlationId"));
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 

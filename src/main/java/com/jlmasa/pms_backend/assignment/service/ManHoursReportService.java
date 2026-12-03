@@ -30,6 +30,7 @@ public class ManHoursReportService {
     private final TaskRepository taskRepository;
     private final ProjectAccessService projectAccessService;
     private final OrganizationMembershipRepository membershipRepository;
+
     private final Clock clock;
 
     public ManHoursReportService(TaskAssignmentRepository taskAssignmentRepository, WorkSessionRepository workSessionRepository,
@@ -94,37 +95,36 @@ public class ManHoursReportService {
         if (employeeMembershipId != null && employeeMembershipId.equals(me) && permissionService.hasPermission(me,"REPORT_VIEW_OWN")){
             return;
         }
-        if(departmentId != null && permissionService.hasPermission(me,"REPORT_VIEW_DEPARTMENT")){
-            var caller = membershipRepository.findByIdAndOrganizationId(me,
-                    principal.organizationId()).orElse(null);
+        if (departmentId != null && permissionService.hasPermission(me, "REPORT_VIEW_DEPARTMENT")){
+            var caller = membershipRepository.findByIdAndOrganizationId(me, principal.organizationId()).orElseThrow();
             if (caller != null && caller.getDepartment() != null &&
-                    caller.getDepartment().getId().equals(departmentId)) {
+            caller.getDepartment().getId().equals(departmentId)){
                 return;
             }
-            if (projectId != null && projectAccessService.canManage(projectId, me)){
-                return;
-            }
-            throw new org.springframework.security.access.AccessDeniedException("No report scope permits this query.");
         }
+        if (projectId != null && projectAccessService.canManage(projectId, me)){
+            return;
+        }
+        throw new org.springframework.security.access.AccessDeniedException("No report scope permit this query.");
     }
 
     @Transactional(readOnly = true)
-    public java.util.Map<String, Long> grouped(PmsPrincipal principal, String groupBy, LocalDate from, LocalDate to){
-        if(!permissionService.hasPermission(principal.membershipId(),"REPORT_VIEW_ORG")){
+    public java.util.Map<String, Long> grouped (PmsPrincipal principal, String groupBy, LocalDate from, LocalDate to){
+        if (!permissionService.hasPermission(principal.membershipId(), "REPORT_VIEW_ORG")){
             throw new org.springframework.security.access.AccessDeniedException("Organization-wide report requires REPORT_VIEW_ORG.");
         }
         Instant[] range = toUtcRange(from, to);
         var assignments = taskAssignmentRepository.findOverlappingInOrganization(
                 principal.organizationId(), range[0], range[1]);
         java.util.Map<UUID, UUID> projectByTask = new java.util.HashMap<>();
-        if (groupBy.equals("project")) {
+        if (groupBy.equals("project")){
             taskRepository.findAllById(assignments.stream().map(a -> a.getTaskId()).distinct().toList())
                     .forEach(t -> projectByTask.put(t.getId(), t.getProjectId()));
         }
         java.util.Map<String, Long> totals = new java.util.LinkedHashMap<>();
         for (var assignment : assignments){
             long seconds = clippedSecondsForAssignment(assignment.getId(), range[0], range[1]);
-            Object key = switch (groupBy) {
+            Object key = switch (groupBy){
                 case "employee" -> assignment.getAssignedToMembershipId();
                 case "department" -> assignment.getDepartmentIdAtAssignment();
                 case "project" -> projectByTask.get(assignment.getTaskId());

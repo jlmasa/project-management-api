@@ -26,7 +26,7 @@ class WorkSessionConcurrencyIT {
     @Autowired WorkSessionService workSessionService;
     @Autowired WorkSessionRepository workSessionRepository;
 
-    @RepeatedTest(5)
+    @RepeatedTest(5) //run it five times because flaky bugs hide behind a single green run.
     void exactlyOneActiveSessionSurvivesNConcurrentStarts() throws Exception {
         UUID assignmentId = UUID.randomUUID();
         PmsPrincipal principal = new PmsPrincipal(UUID.randomUUID(),UUID.randomUUID(), UUID.randomUUID());
@@ -39,10 +39,10 @@ class WorkSessionConcurrencyIT {
                 workSessionService.start(principal, assignmentId);
                 return true;
             } catch (RuntimeException ex){
-                return false;
+                return false; // the expected outcome for every thread but one
             }
         })).toList();
-        startGate.countDown();
+        startGate.countDown(); // release all threads at once - this is the race
         long successCount = results.stream().filter(f -> {
             try {return f.get();} catch (Exception e){return false;}
         }).count();
