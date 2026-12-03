@@ -39,7 +39,8 @@ public class TaskLifecycleService {
     private StaleSubscriptionRegistry subscriptionRegistry;
 
     public TaskLifecycleService(TaskRepository taskRepository, TaskAssignmentRepository taskAssignmentRepository, ActivityLogRepository activityLogRepository,
-                                AuditLogRepository auditLogRepository, Clock clock, WorkSessionService workSessionService, ConversationLifecycleService conversationLifecycleService, MessagingPolicy messagingPolicy){
+                                AuditLogRepository auditLogRepository, Clock clock, WorkSessionService workSessionService,
+                                ConversationLifecycleService conversationLifecycleService, MessagingPolicy messagingPolicy){
         this.taskRepository = taskRepository;
         this.taskAssignmentRepository = taskAssignmentRepository;
         this.activityLogRepository = activityLogRepository;

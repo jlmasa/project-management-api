@@ -19,9 +19,11 @@ import java.util.UUID;
 public class ProjectController {
 
    private final ProjectService projectService;
+   private final ProjectRepository projectRepository;
 
-   public ProjectController(ProjectService projectService){
+   public ProjectController(ProjectService projectService, ProjectRepository projectRepository){
        this.projectService = projectService;
+       this.projectRepository = projectRepository;
    }
 
     @PostMapping
@@ -37,9 +39,11 @@ public class ProjectController {
 
     @GetMapping
     public PageResponse<ProjectResponse> list (PmsPrincipal principal,
-                                               @RequestParam(defaultValue= "0") int page, @RequestParam(defaultValue = "20") int size){
-       Page<com.jlmasa.pms_backend.project.domain.Project> result = projectRepositoryVisiblePage(principal, page, size);
-       return PageResponse.from(result, ProjectMapper::toResponse);
+                                               @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size){
+       Page<Project> result = projectRepository.findVisibleToMembership(
+               principal.organizationId(), principal.membershipId(),
+               PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 1000)));
+               return PageResponse.from(result, ProjectMapper::toResponse);
     }
 
     @PatchMapping("/{projectId}")

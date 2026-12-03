@@ -69,13 +69,18 @@ public class ProjectService {
    }
 
    @Transactional
-    public Project update(PmsPrincipal principal, UUID projectId, String name, String description,
-                          java.time.LocalDate startDate, java.time.LocalDate dueDate){
+   public Project update(PmsPrincipal principal, UUID projectId, String name, String description,
+                         java.time.LocalDate startDate, java.time.LocalDate dueDate){
        Project project = getManageable(principal, projectId);
-       if (name != null) {
-           project.getClass();
+       Instant now = clock.instant();
+       if (name != null && !name.isBlank()){
+           project.rename(name,now);
        }
-       project.reschedule(startDate, dueDate, clock.instant());
+       if (description != null){
+           project.describe(description, now);
+       }
+       project.reschedule(startDate != null ? startDate : project.getStartDate(),
+               dueDate != null ? dueDate : project.getDueDate(), now);
        log(project.getId(), principal.membershipId(), "PROJECT_UPDATED");
        return project;
    }

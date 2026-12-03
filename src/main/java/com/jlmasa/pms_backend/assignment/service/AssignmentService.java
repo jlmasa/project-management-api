@@ -32,11 +32,10 @@ public class AssignmentService {
     private final PermissionService permissionService;
     private final ActivityLogRepository activityLogRepository;
     private final Clock clock;
-    private final WorkSessionService workSessionService;
-    private StaleSubscriptionRegistry subscriptionRegistry;
 
-    public AssignmentService(TaskRepository taskRepository, TaskAssignmentRepository taskAssignmentRepository, OrganizationMembershipRepository membershipRepository, ProjectAccessService projectAccessService,
-                             PermissionService permissionService, ActivityLogRepository activityLogRepository, Clock clock, WorkSessionService workSessionService){
+    public AssignmentService(TaskRepository taskRepository, TaskAssignmentRepository taskAssignmentRepository,
+                             OrganizationMembershipRepository membershipRepository, ProjectAccessService projectAccessService,
+                             PermissionService permissionService, ActivityLogRepository activityLogRepository, Clock clock) {
         this.taskRepository = taskRepository;
         this.taskAssignmentRepository = taskAssignmentRepository;
         this.membershipRepository = membershipRepository;
@@ -44,22 +43,23 @@ public class AssignmentService {
         this.permissionService = permissionService;
         this.activityLogRepository = activityLogRepository;
         this.clock = clock;
-        this.workSessionService = workSessionService;
     }
 
     @Transactional
     public TaskAssignment assign(PmsPrincipal principal, UUID taskId, UUID assigneeMembershipId){
-        Task task = authorizeAssignment(principal,taskId);
+        Task task = authorizeAssignment(principal, taskId);
         var assignee = membershipRepository.findById(assigneeMembershipId).orElseThrow();
-        if(assignee.getMembershipStatus() != MembershipStatus.ACTIVE){
-            throw new IllegalArgumentException("The assignee must be an active member");
+        if (assignee.getMembershipStatus() != MembershipStatus.ACTIVE){
+            throw new IllegalArgumentException("The assignee must be an active member.");
         }
-        if(taskAssignmentRepository.findByTaskIdAndEndedAtIsNull(taskId).isPresent()){
+        if (taskAssignmentRepository.findByTaskIdAndEndedAtIsNull(taskId).isPresent()){
             throw new IllegalStateException("This task already has a current assignment; use reassign instead.");
         }
-        TaskAssignment assignment = taskAssignmentRepository.save(new TaskAssignment(taskId, assigneeMembershipId, principal.membershipId(),
-                assignee.getDepartment() != null ? assignee.getDepartment().getId() : null, clock.instant()));
-        log(task,principal.membershipId(), "TASK_ASSIGNED", null, assigneeMembershipId);
+        TaskAssignment assignment = taskAssignmentRepository.save(new TaskAssignment(
+                taskId, assigneeMembershipId, principal.membershipId(),
+                assignee.getDepartment() != null ? assignee.getDepartment().getId() : null,
+                clock.instant()));
+        log(task, principal.membershipId(), "TASK_ASSIGNED", null, assigneeMembershipId);
         return assignment;
     }
 
@@ -67,50 +67,50 @@ public class AssignmentService {
     public TaskAssignment reassign(PmsPrincipal principal, UUID taskId, UUID newAssigneeMembershipId){
         Task task = authorizeAssignment(principal, taskId);
         TaskAssignment current = taskAssignmentRepository.findByTaskIdAndEndedAtIsNull(taskId)
-                .orElseThrow(() -> new IllegalStateException("No current assignment to reassign"));
+                .orElseThrow(()-> new IllegalStateException("No current assignment to reassign."));
         var newAssignee = membershipRepository.findById(newAssigneeMembershipId).orElseThrow();
         if (newAssignee.getMembershipStatus() != MembershipStatus.ACTIVE){
-            throw new IllegalArgumentException("The new assignee must be an active member");
+            throw new IllegalArgumentException("The new assignee must be an active member.");
         }
         UUID previousAssignee = current.getAssignedToMembershipId();
         current.end(AssignmentEndReason.REASSIGNED, clock.instant());
         stopRunningWorkSessionForReassignment(current.getId());
-        subscriptionRegistry.removeMembershipEverywhere(previousAssignee);
+
         TaskAssignment next = taskAssignmentRepository.save(new TaskAssignment(
                 taskId, newAssigneeMembershipId, principal.membershipId(),
                 newAssignee.getDepartment() != null ? newAssignee.getDepartment().getId() : null, clock.instant()));
-        log(task, principal.membershipId(), "TASK_REASSIGNED", previousAssignee, newAssigneeMembershipId);
+        log(task,principal.membershipId(), "TASK_REASSIGNED", previousAssignee, newAssigneeMembershipId);
         return next;
-
     }
 
     @Transactional(readOnly = true)
-    public List<TaskAssignment> history(UUID taskId){
-        return taskAssignmentRepository.findByTaskIdOrderByAssignedAtDesc(taskId);
+    public List<TaskAssignment> history (UUID taskId){
+        return taskAssignmentRepository.findByTaskIdOrderByAssignmentAtDesc(taskId);
     }
 
     private Task authorizeAssignment(PmsPrincipal principal, UUID taskId){
         Task task = taskRepository.findById(taskId).orElseThrow();
-        if(task.getTaskStatus() == TaskStatus.COMPLETED || task.getTaskStatus() == TaskStatus.CANCELLED){
-            throw new IllegalStateException("Cannot assign a task that is COMPLETE or CANCELLED");
+        if (task.getTaskStatus() == TaskStatus.COMPLETED || task.getTaskStatus() == TaskStatus.CANCELLED){
+            throw new IllegalStateException("Cannot assign a task that is COMPLETED or CANCELLED.");
         }
-        boolean canManage  = projectAccessService.canManage(task.getProjectId(), principal.membershipId());
-        if(!canManage || !permissionService.hasPermission(principal.membershipId(), "TASK_ASSIGN")){
-            throw new AccessDeniedException("Only the project OWNER/MANGER with TASK_ASSIGN may assign task.");
+        boolean canManage = projectAccessService.canManage(task.getProjectId(), principal.membershipId());
+        if (!canManage || !permissionService.hasPermission(principal.membershipId(), "TASK_ASSIGN")){
+            throw new AccessDeniedException("Only the project OWNER/MANAGER with TASK_ASSIGN may assign tasks.");
         }
         return task;
     }
 
     private void stopRunningWorkSessionForReassignment(UUID endedAssignmentId){
-        workSessionService.stopForAssignment(endedAssignmentId, null, clock.instant());
+        //todo
     }
 
-    private void log(Task task, UUID actorMembershipId, String eventType, UUID oldAssignee, UUID newAssignee) {
+    private void log(Task task, UUID actorMembershipId, String eventType, UUID oldAssignee, UUID newAssignee){
         ActivityLog event = new ActivityLog(null, eventType, actorMembershipId, clock.instant());
         event.withProjectAndTask(task.getProjectId(), task.getId());
         event.withValues(
                 oldAssignee != null ? "{\"assignee\":\"" + oldAssignee + "\"}" : null,
-                "{\"assignee\":\"" + newAssignee + "\"}", null);
+                "{\"assignee\":\"" + newAssignee + "\"}", null
+        );
         activityLogRepository.save(event);
     }
 }

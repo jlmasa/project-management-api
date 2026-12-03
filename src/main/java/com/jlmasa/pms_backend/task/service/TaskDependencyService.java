@@ -29,7 +29,7 @@ public class TaskDependencyService {
         if (!task.getProjectId().equals(dependsOn.getProjectId())){
             throw new IllegalArgumentException("Dependencies must stay within the same project.");
         }
-        if(wouldCreateCycle(taskId, dependsOnTaskId)){
+        if (wouldCreateCycle(taskId, dependsOnTaskId)){
             throw new IllegalStateException("This dependency would create a cycle");
         }
         return taskDependencyRepository.save(new TaskDependency(task,dependsOn,createdByMembershipId,clock.instant()));
@@ -38,15 +38,15 @@ public class TaskDependencyService {
         Set<UUID> visited = new HashSet<>();
         Deque<UUID> toVisit = new ArrayDeque<>();
         toVisit.push(dependsOnTaskId);
-        while(!toVisit.isEmpty()){
+        while (!toVisit.isEmpty()){
             UUID current = toVisit.pop();
-            if(current.equals(taskId)){
+            if (current.equals(taskId)){
                 return true;
             }
-            if(!visited.add(current)){
+            if (!visited.add(current)){
                 continue;
             }
-            for(TaskDependency edge: taskDependencyRepository.findByTaskId(current)){
+            for (TaskDependency edge: taskDependencyRepository.findByTaskId(current)){
                 toVisit.push(edge.getDependsOnTask().getId());
             }
         }
