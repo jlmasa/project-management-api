@@ -16,7 +16,7 @@ public interface RecurringTaskRuleRepository extends JpaRepository<RecurringTask
 
     // Explicit @Query: the field is named 'active', so a derived "isActive" name would not resolve.
     @Query("select r from RecurringTaskRule r where r.active = true and r.nextRunAt is not null and r.nextRunAt < :now")
-    List<RecurringTaskRule> findByIsActiveTrueAndNextRunAtBefore(@Param("now")Instant now);
+    List<RecurringTaskRule> findByActiveTrueAndNextRunAtBefore(@Param("now")Instant now);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select r from RecurringTaskRule r where r.id =:id")

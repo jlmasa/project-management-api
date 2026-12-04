@@ -25,16 +25,18 @@ public class ConversationLifecycleService {
     private final MessageRepository messageRepository;
     private final ActivityLogRepository activityLogRepository;
     private final TaskRepository taskRepository;
+    private final MessagePublisher messagePublisher;
     private final Clock clock;
 
     public ConversationLifecycleService(ConversationRepository conversationRepository,
                                         MessageRepository messageRepository, ActivityLogRepository activityLogRepository,
-                                        TaskRepository taskRepository,
+                                        TaskRepository taskRepository, MessagePublisher messagePublisher,
                                         Clock clock){
         this.conversationRepository = conversationRepository;
         this.messageRepository = messageRepository;
         this.activityLogRepository = activityLogRepository;
         this.taskRepository = taskRepository;
+        this.messagePublisher = messagePublisher;
         this.clock = clock;
     }
 
@@ -60,6 +62,7 @@ public class ConversationLifecycleService {
         ActivityLog activity = new ActivityLog(null, "CONVERSATION_CLOSED", actingMembershipId, now);
         activity.withProjectAndTask(null, taskId);
         activityLogRepository.save(activity);
+        messagePublisher.publishConversationClosed(conversation.getId());
     }
 
     @Transactional

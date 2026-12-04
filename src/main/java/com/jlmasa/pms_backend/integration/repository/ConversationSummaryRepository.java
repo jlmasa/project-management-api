@@ -7,5 +7,5 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ConversationSummaryRepository extends JpaRepository<ConversationSummary, UUID> {
-    List<ConversationSummary> findByConversationID(UUID conversationId);
+    List<ConversationSummary> findByConversationId(UUID conversationId);
 }

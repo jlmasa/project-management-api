@@ -1,5 +1,6 @@
 package com.jlmasa.pms_backend.identity.domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
 import java.io.Serializable;
@@ -9,7 +10,9 @@ import java.util.UUID;
 @Embeddable
 public class RolePermissionId implements Serializable {
 
+    @Column(name = "role_id", nullable = false)
     private UUID roleId;
+    @Column(name = "permission_id", nullable = false)
     private UUID permissionId;
 
     protected RolePermissionId(){

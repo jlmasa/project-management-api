@@ -14,6 +14,7 @@ import com.jlmasa.pms_backend.security.authz.ProjectAccessService;
 import com.jlmasa.pms_backend.task.domain.Task;
 import com.jlmasa.pms_backend.task.domain.TaskStatus;
 import com.jlmasa.pms_backend.task.repository.TaskRepository;
+import org.springframework.messaging.simp.broker.SubscriptionRegistry;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,10 +34,12 @@ public class AssignmentService {
     private final ActivityLogRepository activityLogRepository;
     private final Clock clock;
     private final WorkSessionService workSessionService;
+    private final StaleSubscriptionRegistry subscriptionRegistry;
 
     public AssignmentService(TaskRepository taskRepository, TaskAssignmentRepository taskAssignmentRepository,
                              OrganizationMembershipRepository membershipRepository, ProjectAccessService projectAccessService,
-                             PermissionService permissionService, ActivityLogRepository activityLogRepository, Clock clock, WorkSessionService workSessionService) {
+                             PermissionService permissionService, ActivityLogRepository activityLogRepository, Clock clock, WorkSessionService workSessionService,
+                             StaleSubscriptionRegistry subscriptionRegistry) {
         this.taskRepository = taskRepository;
         this.taskAssignmentRepository = taskAssignmentRepository;
         this.membershipRepository = membershipRepository;
@@ -45,6 +48,7 @@ public class AssignmentService {
         this.activityLogRepository = activityLogRepository;
         this.clock = clock;
         this.workSessionService = workSessionService;
+        this.subscriptionRegistry = subscriptionRegistry;
     }
 
     @Transactional
@@ -81,13 +85,15 @@ public class AssignmentService {
         TaskAssignment next = taskAssignmentRepository.save(new TaskAssignment(
                 taskId, newAssigneeMembershipId, principal.membershipId(),
                 newAssignee.getDepartment() != null ? newAssignee.getDepartment().getId() : null, clock.instant()));
+        subscriptionRegistry.removeMembershipEverywhere(previousAssignee);
+
         log(task,principal.membershipId(), "TASK_REASSIGNED", previousAssignee, newAssigneeMembershipId);
         return next;
     }
 
     @Transactional(readOnly = true)
     public List<TaskAssignment> history (UUID taskId){
-        return taskAssignmentRepository.findByTaskIdOrderByAssignmentAtDesc(taskId);
+        return taskAssignmentRepository.findByTaskIdOrderByAssignedAtDesc(taskId);
     }
 
     private Task authorizeAssignment(PmsPrincipal principal, UUID taskId){
@@ -114,5 +120,6 @@ public class AssignmentService {
                 "{\"assignee\":\"" + newAssignee + "\"}", null
         );
         activityLogRepository.save(event);
+
     }
 }

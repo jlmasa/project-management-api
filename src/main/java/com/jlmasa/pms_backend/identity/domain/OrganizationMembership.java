@@ -25,8 +25,8 @@ public class OrganizationMembership {
     @JoinColumn(name = "user_id", nullable = false, updatable = false)
     private UserAccount user;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "department_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "department_id", nullable = false)
     private Department department;
 
     @Column(name = "employee_code")
@@ -47,7 +47,7 @@ public class OrganizationMembership {
     public OrganizationMembership(Organization organization, UserAccount user, Department department, Instant now){
         this.organization = Objects.requireNonNull(organization, "organization");
         this.user = Objects.requireNonNull(user, "user");
-        this.department = department;
+        this.department = Objects.requireNonNull(department, "department");
         this.membershipStatus = MembershipStatus.ACTIVE;
         this.joinedAt = now;
     }

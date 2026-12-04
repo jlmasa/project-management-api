@@ -1,5 +1,6 @@
 package com.jlmasa.pms_backend.files.storage;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -16,10 +17,9 @@ public class LocalDiskFileStorage implements FileStorage{
 
     private final Path root;
 
-    public LocalDiskFileStorage(){
-        String dir = System.getenv("PMS_STORAGE_DIR");
+    public LocalDiskFileStorage(@Value("${pms.storage.dir:}") String dir){
         if (dir == null || dir.isBlank()){
-            throw new IllegalStateException("PMS_STORAGE_DIR must be set.");
+            throw new IllegalStateException("pms.storage.dir (env PMS_STORAGE_DIR) must be set.");
         }
         this.root = Path.of(dir);
         try{

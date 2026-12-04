@@ -1,12 +1,18 @@
 package com.jlmasa.pms_backend.task.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
+@Embeddable
 public class TaskDependencyId implements Serializable {
 
+    @Column(name = "task_id", nullable = false)
     private UUID taskId;
+    @Column(name = "depends_on_task_id", nullable = false)
     private UUID dependsOnTaskId;
 
     protected TaskDependencyId(){}

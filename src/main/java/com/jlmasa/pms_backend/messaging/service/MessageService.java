@@ -8,8 +8,10 @@ import com.jlmasa.pms_backend.messaging.domain.Conversation;
 import com.jlmasa.pms_backend.messaging.domain.Message;
 import com.jlmasa.pms_backend.messaging.domain.MessageMention;
 import com.jlmasa.pms_backend.messaging.domain.MessageType;
+import com.jlmasa.pms_backend.messaging.dto.MessageResponse;
 import com.jlmasa.pms_backend.messaging.policy.MessagingDecision;
 import com.jlmasa.pms_backend.messaging.policy.MessagingPolicy;
+import com.jlmasa.pms_backend.messaging.realtime.MessagePublisher;
 import com.jlmasa.pms_backend.messaging.repository.ConversationRepository;
 import com.jlmasa.pms_backend.messaging.repository.MessageAttachmentRepository;
 import com.jlmasa.pms_backend.messaging.repository.MessageMentionRepository;
@@ -46,11 +48,13 @@ public class MessageService {
    private final MessageAttachmentService attachmentService;
    private final Clock clock;
 
-   public MessageService(ConversationRepository conversationRepository, MessageRepository messageRepository,
+    private final MessagePublisher messagePublisher;
+
+    public MessageService(ConversationRepository conversationRepository, MessageRepository messageRepository,
                          OrganizationMembershipRepository membershipRepository, MessagingPolicy messagingPolicy,
                          ActivityLogRepository  activityLogRepository, AuditLogRepository auditLogRepository,
                          MessageMentionRepository mentionRepository, MessageAttachmentService attachmentService,
-                         Clock clock){
+                         Clock clock, MessagePublisher messagePublisher){
        this.conversationRepository = conversationRepository;
        this.messageRepository = messageRepository;
        this.membershipRepository = membershipRepository;
@@ -61,7 +65,8 @@ public class MessageService {
        this.auditLogRepository = auditLogRepository;
 
        this.clock = clock;
-   }
+        this.messagePublisher = messagePublisher;
+    }
 
    @Transactional
     public Message send(PmsPrincipal principal, UUID conversationId, String body, MessageType messageType,
@@ -110,11 +115,18 @@ public class MessageService {
        activity.withProjectAndTask(null, conversation.getTaskId());
        activityLogRepository.save(activity);
 
-       UUID finalConversationId = conversationId;
+       MessageResponse payload = new MessageResponse(
+               message.getId(),
+               conversationId,
+               displayNameOf(message.getSenderMembershipId()),
+               message.getBody(),
+               message.getMessageType().name(),
+               message.getCreatedAt());
+
        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
            public void afterCommit(){
-
+                messagePublisher.publishNewMessage(conversation, payload);
             }
        });
        return message;

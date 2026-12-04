@@ -1,5 +1,6 @@
 package com.jlmasa.pms_backend.project.domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
 import java.io.Serializable;
@@ -9,7 +10,9 @@ import java.util.UUID;
 @Embeddable
 public class ProjectMemberId implements Serializable {
 
+    @Column(name = "project_id", nullable = false)
     private UUID projectId;
+    @Column(name = "organization_membership_id", nullable = false)
     private UUID organizationMembershipId;
 
     protected ProjectMemberId(){}

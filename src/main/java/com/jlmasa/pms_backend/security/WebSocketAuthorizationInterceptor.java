@@ -30,7 +30,9 @@ public class WebSocketAuthorizationInterceptor implements ChannelInterceptor {
     private final AuditLogRepository auditLogRepository;
     private final Clock clock;
 
-    public WebSocketAuthorizationInterceptor(ConversationRepository conversationRepository, MessagingPolicy messagingPolicy, AuditLogRepository auditLogRepository, Clock clock){
+    public WebSocketAuthorizationInterceptor(ConversationRepository conversationRepository,
+                                             MessagingPolicy messagingPolicy, AuditLogRepository auditLogRepository,
+                                             Clock clock){
         this.conversationRepository = conversationRepository;
         this.messagingPolicy = messagingPolicy;
         this.auditLogRepository = auditLogRepository;

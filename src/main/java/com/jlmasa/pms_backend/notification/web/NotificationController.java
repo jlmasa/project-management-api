@@ -25,7 +25,9 @@ public class NotificationController {
     public PageResponse<NotificationResponse> list(PmsPrincipal principal,
                                                    @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size){
         PageResponse<Notification> result = notificationService.list(principal.membershipId(), PageRequest.of(page, size));
-        return new PageResponse<>(result.content().stream().map(NotificationController::toResponse).toList(), result.page(), result.size(), result.totalElements(), result.totalPages());
+        return new
+                PageResponse<>(result.content().stream().map(NotificationController::toResponse).toList(),
+                result.page(), result.size(), result.totalElements(), result.totalPages());
     }
 
     @GetMapping("/unread-count")
@@ -40,6 +42,7 @@ public class NotificationController {
 
     @ExceptionHandler(NotificationService.NotificationNotFoundForCaller.class)
     public ResponseEntity<Void> handleNotFound() {
+
         return ResponseEntity.notFound().build();
     }
 

@@ -1,5 +1,6 @@
 package com.jlmasa.pms_backend.files.domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
 import java.io.Serializable;
@@ -9,7 +10,9 @@ import java.util.UUID;
 @Embeddable
 public class MessageAttachmentId implements Serializable {
 
+    @Column(name = "message_id", nullable = false)
     private UUID messageId;
+    @Column(name = "file_version_id", nullable = false)
     private UUID fileVersionId;
 
     protected MessageAttachmentId() {}

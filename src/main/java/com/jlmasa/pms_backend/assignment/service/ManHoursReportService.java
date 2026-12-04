@@ -59,7 +59,7 @@ public class ManHoursReportService {
         Instant[] range = toUtcRange(from, to);
 
         List<com.jlmasa.pms_backend.assignment.domain.TaskAssignment> assignments =
-                taskAssignmentRepository.findByAssignedAToMembershipIdAndAssignedAtBetween(employeeMembershipId, range[0], range[1]);
+                taskAssignmentRepository.findByAssignedToMembershipIdAndAssignedAtBetween(employeeMembershipId, range[0], range[1]);
 
         return assignments.stream().map(assignment -> {
             long clippedSeconds = clippedSecondsForAssignment(assignment.getId(), range[0], range[1]);

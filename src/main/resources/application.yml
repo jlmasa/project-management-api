@@ -47,4 +47,4 @@ pms:
     admin-email: ${PMS_BOOTSTRAP_ADMIN_EMAIL:}
     admin-password: ${PMS_BOOTSTRAP_ADMIN_PASSWORD:}
   storage:
-    dir: ${PMS_STORAGE_DIR}
+    dir: ${PMS_STORAGE_DIR:}

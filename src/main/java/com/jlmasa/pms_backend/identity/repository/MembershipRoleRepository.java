@@ -27,7 +27,7 @@ public interface MembershipRoleRepository extends JpaRepository<MembershipRole, 
         join Permission p on p.id = rp.permission.id
         where mr.membership.organization.id = :organizationId
             and p.code = :permissionCode
-            and mr.membership.membershipStatus = 'ACTIVE'
+            and mr.membership.membershipStatus = com.jlmasa.pms_backend.identity.domain.MembershipStatus.ACTIVE
 """)
-    List<UUID> findMembershipIdWithPermission(@Param("organization") UUID organizationId, @Param("permissionCode") String permissionCode);
+    List<UUID> findMembershipIdWithPermission(@Param("organizationId") UUID organizationId, @Param("permissionCode") String permissionCode);
 }

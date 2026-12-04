@@ -15,11 +15,11 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer{
 
     private final WebSocketAuthInterceptor authInterceptor;
     private final WebSocketAuthorizationInterceptor authorizationInterceptor;
-    public WebSocketConfig(WebSocketAuthInterceptor authInterceptor, WebSocketAuthorizationInterceptor authorizationInterceptor) {
+    public WebSocketConfig(WebSocketAuthInterceptor authInterceptor, WebSocketAuthorizationInterceptor
+            authorizationInterceptor) {
         this.authInterceptor = authInterceptor;
         this.authorizationInterceptor = authorizationInterceptor;
     }
-
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry){

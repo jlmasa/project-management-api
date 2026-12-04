@@ -1,13 +1,20 @@
 package com.jlmasa.pms_backend.messaging.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
+@Embeddable
 public class MessageReactionId implements Serializable {
 
+    @Column(name = "message_id", nullable = false)
     private UUID messageId;
+    @Column(name = "reacted_by_membership_id", nullable = false)
     private UUID reactedByMembershipId;
+    @Column(name = "emoji", nullable = false)
     private String emoji;
 
     protected MessageReactionId(){}

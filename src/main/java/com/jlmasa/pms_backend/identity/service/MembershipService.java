@@ -33,7 +33,10 @@ public class MembershipService {
         if (existing.isPresent()){
             throw new IllegalStateException("This user already has a membership in this organization");
         }
-        if (department != null && !department.getOrganization().getId().equals(organization.getId())){
+        if (department == null){
+            throw new IllegalArgumentException("A membership requires a department.");
+        }
+        if (!department.getOrganization().getId().equals(organization.getId())){
             throw new IllegalArgumentException("That department does not belong to this organization.");
         }
         OrganizationMembership membership = new OrganizationMembership(organization, user, department, clock.instant());

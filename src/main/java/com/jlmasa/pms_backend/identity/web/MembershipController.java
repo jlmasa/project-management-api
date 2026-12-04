@@ -33,8 +33,7 @@ public class MembershipController {
     public void createAccountAndMembership(PmsPrincipal principal, @Valid @RequestBody CreateMembershipRequest request){
         permissionService.requirePermission(principal.membershipId(), "USER_PROVISION");
         var account = accountService.createAccount(request.email(), request.displayName(), request.temporaryPassword());
-        membershipService.addMember(roleAssignmentService.organizationOf(principal), account, request.departmentId() != null ?
-                roleAssignmentService.departmentOf(request.departmentId()) : null);
+        membershipService.addMember(roleAssignmentService.organizationOf(principal), account, roleAssignmentService.departmentOf(request.departmentId()));
     }
     @PostMapping("/roles")
     public void assignRole(PmsPrincipal principal, @Valid @RequestBody AssignRoleRequest request){

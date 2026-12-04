@@ -57,10 +57,12 @@ public class FirstAdminInitializer implements ApplicationRunner {
                 new Organization(properties.orgName(), slugify(properties.orgName()), now));
         Role orgAdminRole = roleRepository.save(
                 new Role(organization, "ORG_ADMIN", "Full administrative access", true, now));
+        Department department = departmentRepository.save(
+                new Department(organization, "Administration", "ADMIN", now));
         UserAccount admin = accountService.createAccount(
                 properties.adminEmail(), "Administrator", properties.adminPassword()
         );
-        OrganizationMembership membership = membershipService.addMember(organization, admin, null);
+        OrganizationMembership membership = membershipService.addMember(organization, admin, department);
         membershipRoleRepository.save(new MembershipRole(membership, orgAdminRole, null, now));
         AuditLog event = new AuditLog(organization.getId(), "FIRST_ADMIN_CREATED", "organizations", organization.getId(), now);
         event.withActor(membership.getId());

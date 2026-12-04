@@ -8,6 +8,6 @@ import java.util.List;
 import java.util.UUID;
 
 public interface MessageMentionRepository extends JpaRepository<MessageMention, MessageMentionId> {
-    List<MessageMention> findMessageId(UUID messageId);
+    List<MessageMention> findByIdMessageId(UUID messageId);
 }
 

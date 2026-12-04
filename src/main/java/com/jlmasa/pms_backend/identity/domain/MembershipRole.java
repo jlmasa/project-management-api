@@ -15,11 +15,13 @@ public class MembershipRole {
     private MembershipRoleId id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @MapsId("organizationMembershipId")
     @JoinColumn(name = "organization_membership_id", nullable = false,
              updatable = false)
     private OrganizationMembership membership;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @MapsId("roleId")
     @JoinColumn(name = "role_id", nullable = false,
              updatable = false)
     private Role role;

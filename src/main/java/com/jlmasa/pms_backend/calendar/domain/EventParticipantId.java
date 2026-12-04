@@ -1,5 +1,6 @@
 package com.jlmasa.pms_backend.calendar.domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
 import java.io.Serializable;
@@ -8,7 +9,9 @@ import java.util.UUID;
 
 @Embeddable
 public class EventParticipantId implements Serializable {
+    @Column(name = "calendar_event_id", nullable = false)
     private UUID calendarEventId;
+    @Column(name = "organization_membership_id", nullable = false)
     private UUID organizationMembershipId;
 
     protected EventParticipantId() {}

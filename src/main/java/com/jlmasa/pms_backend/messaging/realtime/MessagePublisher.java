@@ -7,6 +7,7 @@ import com.jlmasa.pms_backend.messaging.repository.ConversationParticipantReposi
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,35 +18,27 @@ public class MessagePublisher {
     private final ConversationParticipantRepository participantRepository;
     private final MessagingPolicy messagingPolicy;
     private final StaleSubscriptionRegistry subscriptionRegistry;
-    public MessagePublisher(SimpMessagingTemplate messagingTemplate, ConversationParticipantRepository participantRepository,
-                            MessagingPolicy messagingPolicy, StaleSubscriptionRegistry subscriptionRegistry) {
 
+    public MessagePublisher(SimpMessagingTemplate messagingTemplate, ConversationParticipantRepository participantRepository,
+                            MessagingPolicy messagingPolicy, StaleSubscriptionRegistry subscriptionRegistry){
         this.messagingTemplate = messagingTemplate;
         this.participantRepository = participantRepository;
         this.messagingPolicy = messagingPolicy;
         this.subscriptionRegistry = subscriptionRegistry;
-
     }
-
-
-    public void publishNewMessage(Conversation conversation, MessageResponse payload) {
-
-        for (UUID membershipId : subscriptionRegistry.subscribersOf(conversation.getId())) {
-
+    public void publishNewMessage(Conversation conversation, MessageResponse payload){
+        for (UUID membershipId : subscriptionRegistry.subscribersOf(conversation.getId())){
             boolean stillEligible = messagingPolicy.canRead(membershipId, conversation).allowed();
-            if (!stillEligible) {
+            if (!stillEligible){
                 subscriptionRegistry.remove(conversation.getId(), membershipId);
                 continue;
             }
-            messagingTemplate.convertAndSendToUser(membershipId.toString(), "/topic/conversations/" +
-                     conversation.getId(), payload);
+            messagingTemplate.convertAndSendToUser(membershipId.toString(), "/topic/conversations/" + conversation.getId(), payload);
         }
-
     }
-    public record ConversationEvent(String event) {}
-    public void publishConversationClosed(UUID conversationId) {
+    public void publishConversationClosed(UUID conversationId){
         messagingTemplate.convertAndSend("/topic/conversations/" + conversationId,
-                new ConversationEvent("closed"));
+                Optional.of(Map.of("event", "closed")));
         subscriptionRegistry.removeAll(conversationId);
     }
 }

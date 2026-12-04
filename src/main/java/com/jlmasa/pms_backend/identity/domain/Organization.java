@@ -33,7 +33,7 @@ public class Organization {
     }
     public Organization (String name, String slug, Instant now){
         this.name = Objects.requireNonNull(name, "name");
-        this.slug = Objects.requireNonNullElse(slug, "slug");
+        this.slug = Objects.requireNonNull(slug, "slug");
         this.createdAt = now;
         this.updatedAt = now;
     }
