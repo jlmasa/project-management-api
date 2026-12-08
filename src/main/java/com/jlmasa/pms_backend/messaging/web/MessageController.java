@@ -1,10 +1,10 @@
+// messaging/web/MessageController.java (full file)
 package com.jlmasa.pms_backend.messaging.web;
 
 import com.jlmasa.pms_backend.messaging.domain.Message;
 import com.jlmasa.pms_backend.messaging.domain.MessageType;
 import com.jlmasa.pms_backend.messaging.dto.MessageResponse;
 import com.jlmasa.pms_backend.messaging.dto.SendMessageRequest;
-import com.jlmasa.pms_backend.messaging.service.MessageQueryService;
 import com.jlmasa.pms_backend.messaging.service.MessageService;
 import com.jlmasa.pms_backend.security.PmsPrincipal;
 import jakarta.validation.Valid;
@@ -19,11 +19,9 @@ import java.util.UUID;
 public class MessageController {
 
     private final MessageService messageService;
-    private final MessageQueryService messageQueryService;
 
-    public MessageController(MessageService messageService, MessageQueryService messageQueryService){
+    public MessageController(MessageService messageService){
         this.messageService = messageService;
-        this.messageQueryService = messageQueryService;
     }
 
     @PostMapping
@@ -40,15 +38,5 @@ public class MessageController {
 
         return new MessageResponse(message.getId(), conversationId, messageService.displayNameOf(message.getSenderMembershipId()), message.getBody(),
                 message.getMessageType().name(), message.getCreatedAt());
-    }
-    @DeleteMapping("/api/v1/messages/{messageId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(PmsPrincipal principal, @PathVariable UUID messageId){
-        messageService.softDelete(principal, messageId);
-    }
-
-    @GetMapping("/api/v1/me/mentions")
-    public List<MessageResponse> myMentions(PmsPrincipal principal){
-        return messageQueryService.myMentions(principal);
     }
 }

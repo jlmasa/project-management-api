@@ -122,4 +122,9 @@ public class AssignmentService {
         activityLogRepository.save(event);
 
     }
+
+    @Transactional(readOnly = true)
+    public List<TaskAssignment> myCurrentAssignments(UUID membershipId){
+        return taskAssignmentRepository.findByAssignedToMembershipIdAndEndedAtIsNull(membershipId);
+    }
 }

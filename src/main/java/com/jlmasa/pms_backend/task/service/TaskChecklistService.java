@@ -35,7 +35,7 @@ public class TaskChecklistService {
     }
 
     @Transactional
-    public void CompleteItem(UUID itemId, UUID byMembershipId){
+    public void completeItem(UUID itemId, UUID byMembershipId){
         TaskChecklistItem item = itemRepository.findById(itemId).orElseThrow();
         item.markCompleted(byMembershipId, clock.instant());
     }

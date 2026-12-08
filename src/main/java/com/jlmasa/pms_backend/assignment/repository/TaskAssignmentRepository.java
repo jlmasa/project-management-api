@@ -16,6 +16,8 @@ public interface TaskAssignmentRepository extends JpaRepository<TaskAssignment, 
 
     Optional<TaskAssignment> findByTaskIdAndEndedAtIsNull(UUID taskId);
 
+    List<TaskAssignment> findByAssignedToMembershipIdAndEndedAtIsNull(UUID membershipId);
+
     List<TaskAssignment> findByTaskIdOrderByAssignedAtDesc(UUID taskId);
 
     List<TaskAssignment> findByAssignedToMembershipIdAndAssignedAtBetween(UUID membershipId, Instant from, Instant to);

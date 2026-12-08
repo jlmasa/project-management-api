@@ -10,7 +10,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-
+import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,11 +21,13 @@ public class ProjectFileController {
     private final FileService fileService;
     private final ProjectFileRepository projectFileRepository;
     private final ProjectAccessService projectAccessService;
+    private final Clock clock;
 
-    public ProjectFileController(FileService fileService, ProjectFileRepository projectFileRepository, ProjectAccessService projectAccessService){
+    public ProjectFileController(FileService fileService, ProjectFileRepository projectFileRepository, ProjectAccessService projectAccessService, Clock clock){
         this.fileService = fileService;
         this.projectFileRepository = projectFileRepository;
         this.projectAccessService = projectAccessService;
+        this.clock = clock;
     }
 
     @PostMapping(consumes = "multipart/form-data")
@@ -37,6 +39,8 @@ public class ProjectFileController {
             throw new AccessDeniedException("Must be a project member to upload files.");
         }
         FileVersion version = fileService.upload(principal, file,title  );
+        projectFileRepository.save(new com.jlmasa.pms_backend.files.domain.ProjectFile(projectId, version.getFile(), folderPath,
+                principal.membershipId(), clock.instant()));
     }
 
     @GetMapping

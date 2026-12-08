@@ -39,6 +39,9 @@ public class ManHoursReportController {
         if (!java.util.Set.of("employee","department", "project", "task").contains(groupBy)){
             throw new IllegalArgumentException("groupBy must be one of employee, department, project, task.");
         }
-        return Map.of();
+        if (to.isBefore(from)){
+            throw new IllegalArgumentException("'to' must not be before 'from'.");
+        }
+        return reportService.grouped(principal, groupBy, from, to);
     }
 }

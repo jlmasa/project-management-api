@@ -47,6 +47,6 @@ public class AssignmentController {
 
     private static AssignmentResponse toResponse(TaskAssignment a){
         return new AssignmentResponse(a.getId(), a.getAssignedToMembershipId(),
-                a.getAssignedByMembershipId(), a.getAssignmentStatus(), a.getAssignedAt(),a.getEndedAt());
+                a.getAssignedByMembershipId(), a.getAssignmentStatus(), a.getAssignedAt(), a.getEndedAt());
     }
 }

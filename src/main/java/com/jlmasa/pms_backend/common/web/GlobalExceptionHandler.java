@@ -72,6 +72,36 @@ public class GlobalExceptionHandler {
         log.error("Unhandled exception, correlationId={}", MDC.get("correlationId"), ex);
         return respond(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "An unexpected error occured. Quote the correlation id to support", request);
     }
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ApiError> handleDataIntegrityViolation(
+            org.springframework.dao.DataIntegrityViolationException ex, HttpServletRequest request){
+        String constraintName = extractConstraintName(ex);
+        String errorCode = CONSTRAINT_TO_CODE.getOrDefault(constraintName, "CONSTRAINT_VIOLATION");
+        return respond(HttpStatus.CONFLICT, errorCode, "This request conflicts with existing data.", request);
+    }
+    @ExceptionHandler({org.springframework.orm.ObjectOptimisticLockingFailureException.class,
+    org.springframework.dao.PessimisticLockingFailureException.class,
+    org.springframework.dao.QueryTimeoutException.class})
+    public ResponseEntity<ApiError> handleLockingConflict(Exception ex, HttpServletRequest request){
+        return respond(HttpStatus.CONFLICT, "RETRY_CONFLICT", "This resource is being updated; please retry.", request);
+    }
+    private static final Map<String, String> CONSTRAINT_TO_CODE =  Map.ofEntries(
+            Map.entry("uq_work_sessions_one_active_per_assignment", "TIMER_ALREADY_ACTIVE"),
+            Map.entry("uq_conversations_task_cycle", "CONVERSATION_CYCLE_EXISTS"),
+            Map.entry("uq_users_email", "DUPLICATE_EMAIL"),
+            Map.entry("uq_organizations_slug", "DUPLICATE_SLUG"),
+            Map.entry("uq_departments_org_code", "DUPLICATE_DEPARTMENT_CODE"),
+            Map.entry("uq_projects_org_code", "DUPLICATE_PROJECT_CODE")
+    );
+
+    private String extractConstraintName(org.springframework.dao.DataIntegrityViolationException ex) {
+        Throwable cause = ex.getMostSpecificCause();
+        if (cause instanceof org.postgresql.util.PSQLException psqlEx && psqlEx.getServerErrorMessage() != null) {
+            return psqlEx.getServerErrorMessage().getConstraint();
+        }
+        return null;
+    }
+
 
     private ResponseEntity<ApiError> respond(HttpStatus status, String errorCode, String message, HttpServletRequest request) {
         ApiError body = new ApiError(clock.instant(), status.value(), errorCode, message,

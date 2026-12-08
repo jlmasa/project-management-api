@@ -22,7 +22,7 @@ public class AuditLogController {
     private final PermissionService permissionService;
 
 
-    public AuditLogController(AuditLogRepository auditLogRepository, PermissionService permissionService){
+    public AuditLogController(AuditLogRepository auditLogRepository, PermissionService permissionService) {
         this.auditLogRepository = auditLogRepository;
         this.permissionService = permissionService;
     }
@@ -32,13 +32,18 @@ public class AuditLogController {
                                        @RequestParam(required = false) UUID actorMembershipId,
                                        @RequestParam(required = false) String entityType,
                                        @RequestParam(required = false) Instant from, @RequestParam(required = false) Instant to,
-                                       @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size){
+                                       @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
         permissionService.requirePermission(principal.membershipId(), "AUDIT_VIEW");
-        if (from != null && to != null && java.time.Duration.between(from, to).toDays() >90 ){
+        if (from != null && to != null && java.time.Duration.between(from, to).toDays() > 90) {
             throw new IllegalArgumentException("Date range capped at 90 days.");
         }
-        return PageResponse.from(org.springframework.data.domain.Page.<AuditLog>empty(PageRequest.of(page, size)),
-                java.util.function.Function.identity());
+        var pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100),
+                org.springframework.data.domain.Sort.by("happenedAt").descending());
+        var result = auditLogRepository.findAll(
+                com.jlmasa.pms_backend.audit.repository.LogSpecs.audit(principal.organizationId(),
+                        actorMembershipId,
+                        entityType, from, to), pageable);
+        return PageResponse.from(result, java.util.function.Function.identity());
 
     }
 }
