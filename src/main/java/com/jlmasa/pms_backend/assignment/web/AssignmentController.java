@@ -39,6 +39,12 @@ public class AssignmentController {
         return assignmentService.history(taskId).stream().map(AssignmentController::toResponse).toList();
     }
 
+    @GetMapping("/api/v1/me/assignments")
+    public List<AssignmentResponse> myAssignments(PmsPrincipal principal){
+        return assignmentService.myCurrentAssignments(principal.membershipId()).stream()
+                .map(AssignmentController::toResponse);
+    }
+
     private static AssignmentResponse toResponse(TaskAssignment a){
         return new AssignmentResponse(a.getId(), a.getAssignedToMembershipId(),
                 a.getAssignedByMembershipId(), a.getAssignmentStatus(), a.getAssignedAt(),a.getEndedAt());

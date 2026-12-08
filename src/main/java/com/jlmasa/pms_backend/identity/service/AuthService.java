@@ -5,15 +5,17 @@ import com.jlmasa.pms_backend.identity.domain.MembershipStatus;
 import com.jlmasa.pms_backend.identity.domain.OrganizationMembership;
 import com.jlmasa.pms_backend.identity.domain.UserAccount;
 import com.jlmasa.pms_backend.identity.dto.LoginResponse;
+import com.jlmasa.pms_backend.identity.dto.MeResponse;
 import com.jlmasa.pms_backend.identity.dto.MembershipSummary;
 import com.jlmasa.pms_backend.identity.repository.OrganizationMembershipRepository;
 import com.jlmasa.pms_backend.identity.repository.UserAccountRepository;
 import com.jlmasa.pms_backend.audit.domain.AuditLog;
 import com.jlmasa.pms_backend.security.JwtService;
-import jakarta.transaction.Transactional;
+import com.jlmasa.pms_backend.security.PmsPrincipal;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.util.List;
@@ -31,14 +33,17 @@ public class AuthService {
     private final JwtService jwtService;
     private final AuditLogRepository auditLogRepository;
     private final Clock clock;
+    private final AccountService accountService;
+
     public AuthService(UserAccountRepository userAccountRepository, OrganizationMembershipRepository membershipRepository,
-                       PasswordEncoder passwordEncoder, JwtService jwtService, AuditLogRepository auditLogRepository, Clock clock) {
+                       PasswordEncoder passwordEncoder, JwtService jwtService, AuditLogRepository auditLogRepository, Clock clock, AccountService accountService) {
         this.userAccountRepository = userAccountRepository;
         this.membershipRepository = membershipRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.auditLogRepository = auditLogRepository;
         this.clock = clock;
+        this.accountService = accountService;
     }
 
 
@@ -97,6 +102,26 @@ public class AuthService {
                 membership.getId(), clock.instant());
         event.withActor(membership.getId());
         auditLogRepository.save(event);
+    }
+
+    @Transactional(readOnly = true)
+    public MeResponse currentMemberSummary(PmsPrincipal principal){
+        OrganizationMembership membership = membershipRepository.findByIdAndOrganizationId(
+                principal.membershipId(), principal.organizationId()).orElseThrow();
+        return new MeResponse(membership.getId(), membership.getOrganization().getId(),
+                membership.getOrganization().getName(), membership.getUser().getDisplayName(),
+                membership.getUser().getEmail());
+    }
+
+    @Transactional
+    public void changePassword(PmsPrincipal principal, String currentPassword, String newPassword){
+        OrganizationMembership membership = membershipRepository.findByIdAndOrganizationId(
+                principal.membershipId(), principal.organizationId()).orElseThrow();
+        UserAccount account = membership.getUser();
+        if (!passwordEncoder.matches(currentPassword, account.getPasswordHash())){
+            throw new BadCredentialsException("Current password is incorrect.");
+        }
+        accountService.changePassword(account, newPassword);
     }
 }
 

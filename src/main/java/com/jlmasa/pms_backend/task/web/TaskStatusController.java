@@ -24,4 +24,9 @@ public class TaskStatusController {
     public void transition(PmsPrincipal principal, @PathVariable UUID taskId, @RequestBody TransitionRequest request){
         taskStatusService.transition(principal, taskId, request.targetStatus());
     }
+
+    @PostMapping("/api/v1/tasks/{taskId}/reopen")
+    public void reopen(PmsPrincipal principal, @PathVariable UUID taskId){
+        taskStatusService.transition(principal, taskId, TaskStatus.TO_DO);
+    }
 }

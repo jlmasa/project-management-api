@@ -38,12 +38,11 @@ public class ProjectController {
     }
 
     @GetMapping
-    public PageResponse<ProjectResponse> list (PmsPrincipal principal,
-                                               @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size){
-       Page<Project> result = projectRepository.findVisibleToMembership(
-               principal.organizationId(), principal.membershipId(),
-               PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 1000)));
-               return PageResponse.from(result, ProjectMapper::toResponse);
+    public PageResponse<ProjectResponse> list(PmsPrincipal principal,
+                                              @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size){
+       var result = projectRepository.findVisibleToMembership(principal.organizationId(),
+               principal.membershipId(), org.springframework.data.domain.PageRequest.of(page, size));
+       return PageResponse.from(result, ProjectMapper::toResponse);
     }
 
     @PatchMapping("/{projectId}")

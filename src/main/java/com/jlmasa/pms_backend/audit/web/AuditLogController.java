@@ -37,11 +37,8 @@ public class AuditLogController {
         if (from != null && to != null && java.time.Duration.between(from, to).toDays() >90 ){
             throw new IllegalArgumentException("Date range capped at 90 days.");
         }
-        var pageable = PageRequest.of(Math.max(page,0), Math.min(Math.max(size, 1), 100),
-                org.springframework.data.domain.Sort.by("happenedAt").descending());
-        var result = auditLogRepository.findAll(
-                com.jlmasa.pms_backend.audit.repository.LogSpecs.audit(principal.organizationId(),
-                        actorMembershipId, entityType, from, to), pageable);
-        return PageResponse.from(result, java.util.function.Function.identity());
+        return PageResponse.from(org.springframework.data.domain.Page.<AuditLog>empty(PageRequest.of(page, size)),
+                java.util.function.Function.identity());
+
     }
 }

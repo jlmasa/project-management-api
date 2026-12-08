@@ -160,4 +160,18 @@ public class MessageService {
        return membershipRepository.findById(membershipId)
                .map(m -> m.getUser().getDisplayName()).orElse("Unknown");
    }
+
+   @Transactional
+    public void softDelete(PmsPrincipal principal, UUID messageId){
+        Message message = messageRepository.findById(messageId).orElseThrow();
+        boolean isSender = message.getSenderMembershipId().equals(principal.membershipId());
+        if(!isSender){
+            throw new AccessDeniedException("Only the sender or a moderator may delete this message.");
+        }
+        MessagingDecision decision = messagingPolicy.canSend(principal.membershipId(), message.getConversation());
+        if (!decision.allowed()){
+            throw denied(principal, "MESSAGE_DELETE_DENIED", decision.reasonCode());
+        }
+        message.softDelete(clock.instant());
+   }
 }
