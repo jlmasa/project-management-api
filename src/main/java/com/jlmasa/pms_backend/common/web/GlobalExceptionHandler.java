@@ -2,7 +2,7 @@ package com.jlmasa.pms_backend.common.web;
 
 import com.jlmasa.pms_backend.common.ApiError;
 import com.jlmasa.pms_backend.common.BusinessException;
-import io.swagger.v3.oas.models.responses.ApiResponse;
+import com.jlmasa.pms_backend.task.service.InvalidTaskTransitionException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
@@ -85,6 +85,22 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleLockingConflict(Exception ex, HttpServletRequest request){
         return respond(HttpStatus.CONFLICT, "RETRY_CONFLICT", "This resource is being updated; please retry.", request);
     }
+
+    @ExceptionHandler(InvalidTaskTransitionException.class)
+    public ResponseEntity<ApiError> handleInvalidTransition(InvalidTaskTransitionException ex, jakarta.servlet.http.HttpServletRequest request){
+        ApiError body = new ApiError(clock.instant(), 409, "INVALID_STATE_TRANSITION", ex.getMessage(), request.getRequestURI(), org.slf4j.MDC.get("correlationId"));
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    @ExceptionHandler(com.jlmasa.pms_backend.assignment.service.InvalidTimerOperationException.class)
+    public ResponseEntity<ApiError> handleInvalidTimerOperation(
+            com.jlmasa.pms_backend.assignment.service.InvalidTimerOperationException ex,
+            jakarta.servlet.http.HttpServletRequest request) {
+        ApiError body = new ApiError(clock.instant(), 409, "INVALID_TIMER_OPERATION", ex.getMessage(),
+                request.getRequestURI(), org.slf4j.MDC.get("correlationId"));
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
     private static final Map<String, String> CONSTRAINT_TO_CODE =  Map.ofEntries(
             Map.entry("uq_work_sessions_one_active_per_assignment", "TIMER_ALREADY_ACTIVE"),
             Map.entry("uq_conversations_task_cycle", "CONVERSATION_CYCLE_EXISTS"),

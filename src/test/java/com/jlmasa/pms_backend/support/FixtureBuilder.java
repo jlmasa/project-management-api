@@ -72,8 +72,7 @@ public class FixtureBuilder {
     public Task task(Project project, OrganizationMembership creator, String title) {
         return taskRepository.save(new Task(project.getId(), creator.getId(), title, clock.instant()));
     }
-    /** A real, signable bearer token for membership — tests authenticate exactly as a real client would
-     * (Step 13.4's rule against "testing with an all-powerful token and missing the denial"). */
+
     public String tokenFor(OrganizationMembership membership) {
         return jwtService.issueAccessToken(membership.getUser().getId(),
                   membership.getOrganization().getId(), membership.getId());

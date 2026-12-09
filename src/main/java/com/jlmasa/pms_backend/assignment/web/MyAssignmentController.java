@@ -12,11 +12,11 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/me/assignments")
-public class MyAssignmentsController {
+public class MyAssignmentController {
 
     private final AssignmentService assignmentService;
 
-    public MyAssignmentsController(AssignmentService assignmentService) {
+    public MyAssignmentController(AssignmentService assignmentService) {
         this.assignmentService = assignmentService;
     }
 

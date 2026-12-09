@@ -1,6 +1,5 @@
 package com.jlmasa.pms_backend.assignment.web;
 
-
 import com.jlmasa.pms_backend.assignment.domain.TaskAssignment;
 import com.jlmasa.pms_backend.assignment.dto.AssignTaskRequest;
 import com.jlmasa.pms_backend.assignment.dto.AssignmentResponse;
@@ -20,7 +19,7 @@ public class AssignmentController {
     private final AssignmentService assignmentService;
 
     public AssignmentController(AssignmentService assignmentService){
-        this.assignmentService  = assignmentService;
+        this.assignmentService = assignmentService;
     }
 
     @PostMapping
@@ -34,18 +33,13 @@ public class AssignmentController {
                                        @Valid @RequestBody AssignTaskRequest request){
         return toResponse(assignmentService.reassign(principal, taskId, request.assigneeMembershipId()));
     }
+
     @GetMapping
-    public List<AssignmentResponse> history (@PathVariable UUID taskId){
+    public List<AssignmentResponse> history(@PathVariable UUID taskId){
         return assignmentService.history(taskId).stream().map(AssignmentController::toResponse).toList();
     }
 
-    @GetMapping("/api/v1/me/assignments")
-    public List<AssignmentResponse> myAssignments(PmsPrincipal principal){
-        return assignmentService.myCurrentAssignments(principal.membershipId()).stream()
-                .map(AssignmentController::toResponse);
-    }
-
-    private static AssignmentResponse toResponse(TaskAssignment a){
+    static AssignmentResponse toResponse(TaskAssignment a){
         return new AssignmentResponse(a.getId(), a.getAssignedToMembershipId(),
                 a.getAssignedByMembershipId(), a.getAssignmentStatus(), a.getAssignedAt(), a.getEndedAt());
     }
